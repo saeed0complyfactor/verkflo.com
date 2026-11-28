@@ -29,9 +29,11 @@
 ## Solutions and company
 
 - [About](https://verkflo.com/about/): About Verkflo: how written KYC, AML and operations procedures become versioned AI agents, with review pauses, sandbox testing and a hash-chained audit log.
+- [FAQ](https://verkflo.com/faq/): Answers about Verkflo: how procedures become AI agents, where reviewers decide, how versions and evals work, which tools it connects to and how to start.
 - [Integrations](https://verkflo.com/integrations/): Systems Verkflo agents connect to today: Sumsub, ComplyAdvantage, Google Drive and any API through Custom REST. Veriff, Slack and Teams are coming soon.
 - [Sumsub integration](https://verkflo.com/integrations/sumsub/): Connect Sumsub to Verkflo agents: fetch applicant data, risk ratings, KYB company data and AML hits, and start a KYC run from the applicantReviewed webhook.
 - [ComplyAdvantage integration](https://verkflo.com/integrations/complyadvantage/): Connect ComplyAdvantage to Verkflo agents: screen names against sanctions, PEP and adverse media and fetch the listed entry behind each hit for a reviewer.
+- [Platform](https://verkflo.com/platform/): Verkflo turns written compliance procedures into AI agents, with versioned specs, sandbox evals, review pauses, vault secrets and a hash-chained audit log.
 - [Solutions](https://verkflo.com/solutions/): Verkflo solutions for banks and fintechs: KYC, KYB and AML automation, compliance operations, and banking and fintech operations run from your procedures.
 - [KYC automation](https://verkflo.com/kyc-automation/): Automated KYC checks run by AI agents that follow your written procedure: onboarding, periodic reviews and screening, with human review and an audit log.
 - [KYB automation](https://verkflo.com/kyb-automation/): Automate KYB reviews with AI agents that follow your procedure: company documents, beneficial owners and screening, with gaps sent to a reviewer and logged.
@@ -44,6 +46,11 @@
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
 - [Adverse media screening: how banks review hits](https://verkflo.com/blog/adverse-media-screening/): Adverse media screening for banks and fintechs: what US and EU guidance expects, when to search, how to review a hit step by step and what the record holds.
+- [AML software: a buyer guide for banks](https://verkflo.com/blog/aml-software/): What AML software has to do for a US bank: each function mapped to the BSA rule it supports, questions to ask a vendor, and how to run a selection.
+- [KYC remediation: how to fix a back book](https://verkflo.com/blog/kyc-remediation/): KYC remediation for US banks and fintechs: scope the back book, run a gap analysis against CIP and CDD rules, re-rate risk, decide exits and evidence each file.
+- [Third party due diligence: a compliance guide](https://verkflo.com/blog/third-party-due-diligence/): Third party due diligence for agents, distributors and partners: risk tiers, sanctions and ownership checks, red flags, a checklist and how to record it.
+- [Vendor due diligence checklist for banks](https://verkflo.com/blog/vendor-due-diligence-checklist/): Vendor due diligence checklist for banks built from the 2023 interagency guidance: what to collect, risk tiers, questionnaire items and a sample review record.
+- [Vendor due diligence: what bank regulators expect](https://verkflo.com/blog/vendor-due-diligence/): Vendor due diligence for US banks and fintechs: what it means, the process under the 2023 interagency guidance, what the report holds and how to monitor.
 - [KYC vs AML: how KYC fits inside an AML program](https://verkflo.com/blog/kyc-vs-aml/): KYC vs AML for banks and fintechs: what each covers under the BSA rules, how customer data feeds monitoring and SAR decisions, and how a team runs both.
 - [Currency transaction report (CTR): how banks file](https://verkflo.com/blog/currency-transaction-report/): Currency transaction report rules for banks: the $10,000 test, aggregation, the ID to record, the 15-day deadline, exemptions and how a team files each CTR.
 - [Agentic AI in AML: where agents fit in alert work](https://verkflo.com/blog/agentic-ai-aml/): Agentic AI in AML for bank compliance teams: which alert steps an AI agent can run, where an analyst decides, what to log and how to test before going live.
@@ -59,7 +66,7 @@
 - [KYC software: what banks need it to do](https://verkflo.com/blog/kyc-software/): What KYC software has to do for a US bank: identity checks, beneficial owners, screening and records, how to vet a vendor and how an ops team runs it daily.
 - [Positive pay: how it works and how banks run it](https://verkflo.com/blog/positive-pay/): How positive pay works: the issue file, how a bank matches presented checks, the main service types, where it stops, and how ops teams work each exception.
 - [Sanctions screening: how to review a hit](https://verkflo.com/blog/sanctions-screening/): How sanctions screening works for US banks and fintechs: OFAC lists, the 50 Percent Rule, a six-step review of a potential match, and what enforcement shows.
-- [SR 11-7 rescinded: what SR 26-2 changes for banks](https://verkflo.com/blog/sr-11-7-sr-26-2/): SR 26-2 replaced SR 11-7 and SR 21-8 in April 2026. What the new model risk guidance covers, what it leaves out, and what it means for AI and AML systems.
+- [SR 11-7 vs SR 26-2: what changed for banks](https://verkflo.com/blog/sr-11-7-sr-26-2/): SR 11-7, the 2011 Fed and OCC model risk guidance, was replaced by SR 26-2 in April 2026. What SR 11-7 required, what changed, and what it means for AI.
 
 ## Legal
 

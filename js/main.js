@@ -17,6 +17,22 @@ initReveal({ reduced });
 
 const nav = document.querySelector('.nav');
 const toggle = nav.querySelector('.nav__toggle');
+
+// Dropdowns (disclosure pattern): one panel open at a time; hover opens on desktop pointers, with a short close delay.
+const hoverNav = matchMedia('(min-width: 1024px) and (hover: hover)');
+let openBtn = null, closeTimer, byHover = false;
+const showMenu = (btn) => { if (openBtn && openBtn !== btn) openBtn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-expanded', 'true'); openBtn = btn; };
+const hideMenu = () => { if (openBtn) openBtn.setAttribute('aria-expanded', 'false'); openBtn = null; };
+for (const item of nav.querySelectorAll('.nav__item')) {
+  const btn = item.querySelector('.nav__more');
+  // A click on a panel hover just opened keeps it open instead of closing it under the pointer.
+  btn.addEventListener('click', () => { if (openBtn === btn && !byHover) hideMenu(); else showMenu(btn); byHover = false; });
+  item.addEventListener('mouseenter', () => { if (!hoverNav.matches) return; clearTimeout(closeTimer); if (openBtn !== btn) { showMenu(btn); byHover = true; } });
+  item.addEventListener('mouseleave', () => { if (hoverNav.matches) closeTimer = setTimeout(() => { if (openBtn === btn) hideMenu(); }, 200); });
+  item.addEventListener('focusout', (e) => { if (e.relatedTarget && !item.contains(e.relatedTarget) && openBtn === btn) hideMenu(); });
+}
+document.addEventListener('click', (e) => { if (openBtn && !openBtn.parentElement.contains(e.target)) hideMenu(); });
+
 toggle.addEventListener('click', () => {
   const open = nav.classList.toggle('is-open');
   toggle.setAttribute('aria-expanded', String(open));
@@ -26,6 +42,7 @@ nav.querySelectorAll('#nav-menu a').forEach((a) => a.addEventListener('click', (
   toggle.setAttribute('aria-expanded', 'false');
 }));
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && openBtn) { const btn = openBtn; hideMenu(); btn.focus(); return; }
   if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
   nav.classList.remove('is-open');
   toggle.setAttribute('aria-expanded', 'false');

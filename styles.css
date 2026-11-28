@@ -123,15 +123,54 @@ main:focus { outline: none; }
 .nav__menu a:not(.btn):hover { color: var(--ink); }
 .nav__cta { display: flex; gap: 8px; }
 .nav.is-open .nav__menu { position: absolute; inset: 60px 0 auto; display: grid; gap: 16px; padding: 20px var(--gutter) 24px; background: var(--bg); border-bottom: 1px solid var(--line); }
-html:not(.js) .nav__menu { display: flex; flex-wrap: wrap; gap: 16px; }
 html:not(.js) .nav__toggle { display: none; }
-@media (min-width: 1024px) { /* five links + two buttons need the room */
+/* Dropdowns: js/main.js flips aria-expanded on .nav__more; the panel is the button's next sibling. */
+.nav__list, .menu__list { margin: 0; padding: 0; list-style: none; }
+.nav__item { display: flex; align-items: center; }
+.nav__more { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 0; border-radius: 4px; background: none; font: 400 .875rem/1 var(--font); color: var(--ink-2); cursor: pointer; transition: color var(--dur-fast) var(--ease-std); }
+.nav__more:hover, .nav__more[aria-expanded="true"] { color: var(--ink); }
+.nav__chev { transition: rotate var(--dur-fast) var(--ease-std); }
+.nav__more[aria-expanded="true"] .nav__chev { rotate: 180deg; }
+.menu { display: none; }
+.nav__more[aria-expanded="true"] + .menu { display: block; animation: panel-in var(--dur-fast) var(--ease-std); }
+.menu a:not(.btn) { display: grid; grid-template-columns: 28px 1fr; align-items: start; gap: 10px; padding: 8px 12px; border-radius: 6px; }
+.menu a.menu__all { display: block; }
+.menu__ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--tone, var(--frame)); color: var(--ink); }
+.menu__txt { display: grid; gap: 2px; min-height: 28px; align-content: center; }
+.menu a:not(.btn):hover { background: var(--frame); }
+.menu b { font-weight: 500; color: var(--ink); }
+.menu__desc { font-size: .8125rem; line-height: 1.4; color: var(--ink-2); }
+.menu__head { padding: 8px 12px 4px; font: 500 .75rem/1.4 var(--font); color: var(--eyebrow); }
+.menu a.menu__all { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0; font-weight: 500; color: var(--ink); }
+@media (max-width: 1023.98px) { /* drawer: dropdowns become accordions */
+  .nav.is-open .nav__menu { max-height: calc(100dvh - 60px); overflow-y: auto; }
+  .nav__item { flex-wrap: wrap; justify-content: space-between; }
+  .nav__item > a, .nav__more { padding-block: 10px; }
+  .nav__item > .nav__more:first-child { flex: 1; justify-content: space-between; padding-inline: 0 4px; }
+  .menu { flex-basis: 100%; padding-bottom: 8px; }
+  .menu__desc { display: none; }
+  /* No JS: no toggle, so the whole menu, panels included, renders in the page flow. */
+  html:not(.js) .nav { position: static; }
+  html:not(.js) .nav__inner { flex-wrap: wrap; height: auto; padding-block: 14px; }
+  html:not(.js) .nav__menu { display: grid; gap: 16px; width: 100%; }
+  html:not(.js) .menu { display: block; }
+}
+@media (min-width: 1024px) { /* four dropdowns + two buttons need the room */
   .nav__toggle { display: none; }
   /* Links centred on the bar, buttons pinned right; the menu layer ignores clicks so the wordmark stays live. */
   .nav__inner { position: relative; }
   .nav__menu, .nav.is-open .nav__menu { position: absolute; inset: 0 var(--gutter); display: flex; align-items: center; justify-content: center; gap: 28px; padding: 0; border: 0; background: none; pointer-events: none; }
   .nav__menu > * { pointer-events: auto; }
   .nav__cta { position: absolute; right: 0; }
+  /* Items fill the bar's height so a panel at top: 100% starts right at the bar's edge; panels centre on the bar. */
+  .nav__list { display: flex; align-self: stretch; gap: 28px; }
+  .nav__item { gap: 2px; }
+  .menu { position: absolute; top: 100%; left: 50%; translate: -50% 0; z-index: 1; max-width: 100%; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(16, 17, 20, .04), 0 8px 24px rgba(16, 17, 20, .06); }
+  .menu__list { display: grid; grid-template-columns: 280px; }
+  .menu--2 .menu__list { grid-template-columns: repeat(2, 280px); }
+  .menu__groups { display: grid; grid-template-columns: repeat(4, 200px); gap: 8px; }
+  .menu__groups .menu__list { grid-template-columns: auto; }
+  html:not(.js) .nav__item:is(:hover, :focus-within) > .menu { display: block; }
 }
 
 /* ---------- Hero ---------- */
