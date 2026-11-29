@@ -45,6 +45,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [FedNow: how it works and how banks run it](https://verkflo.com/blog/fednow/): What the FedNow Service is, how a payment moves through it step by step, the Regulation J rules, the fraud tools, and how a bank team runs instant payments.
 - [Adverse media screening: how banks review hits](https://verkflo.com/blog/adverse-media-screening/): Adverse media screening for banks and fintechs: what US and EU guidance expects, when to search, how to review a hit step by step and what the record holds.
 - [AML software: a buyer guide for banks](https://verkflo.com/blog/aml-software/): What AML software has to do for a US bank: each function mapped to the BSA rule it supports, questions to ask a vendor, and how to run a selection.
 - [KYC remediation: how to fix a back book](https://verkflo.com/blog/kyc-remediation/): KYC remediation for US banks and fintechs: scope the back book, run a gap analysis against CIP and CDD rules, re-rate risk, decide exits and evidence each file.
