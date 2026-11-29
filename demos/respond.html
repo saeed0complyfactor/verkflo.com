@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Customer request · Verkflo mix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; }
+  .side > .win { flex: 1; }
+  .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .lab { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); font-weight: 500; min-height: 28px; }
+  .lab .btn { height: 28px; font-size: 12px; margin-left: auto; }
+  .cust { display: flex; flex-direction: column; gap: 12px; font-size: 12px; }
+  .cust .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .cust h2 { font-size: 15px; line-height: 20px; }
+  .msg { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > span:first-child { font-weight: 500; }
+  .drop { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border: 1px dashed #c9ccd1; border-radius: 8px; color: var(--ink-3); transition: border-color .3s var(--ease), background .3s var(--ease); }
+  .drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .drop.has { border-style: solid; border-color: var(--ok-line); background: var(--ok-bg); color: var(--ink); }
+  .drop.bad { border-color: var(--bad); }
+  .drop .fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .linkish { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .err { color: var(--bad); font-size: 11px; }
+  .cust .btn { width: 100%; }
+  .cust .btn[disabled] { opacity: .7; cursor: default; }
+  .thanks { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; min-height: 300px; }
+  .thanks .ico { width: 22px; height: 22px; color: var(--ok); }
+  .bank { display: flex; flex-direction: column; gap: 12px; font-size: 12px; }
+  .bank__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .bank__head b { font-weight: 500; font-size: 13px; }
+  .req { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .req .file { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .req .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .steps { display: flex; flex-direction: column; }
+  .steps li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .steps li:first-child { border-top: 0; }
+  .steps .note { margin-left: auto; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+  .chk.is-wait { border-color: var(--wait); border-style: dashed; }
+  .demo-note { margin-top: 12px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 420px) { .win__body { padding: 12px; } .steps .note { display: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Customer request</h1><span class="tag">Sample data</span></div>
+  <div class="stage" id="demo">
+    <div class="grid">
+      <div class="side">
+        <p class="lab"><i data-icon="user"></i>What the customer sees</p>
+        <div class="win">
+          <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Secure link</span></div>
+          <div class="win__body">
+            <form class="cust" id="form" novalidate aria-labelledby="c-title">
+              <span class="eyebrow"><i data-icon="lock"></i>Secure request</span>
+              <h2 id="c-title">Harbor Credit Union needs some information</h2>
+              <p class="muted">Please send the following to continue with your case. This link works until 13 Dec 2026.</p>
+              <div class="msg"><span>Please send a clear photo of your passport photo page.</span><i class="sk sk--md"></i></div>
+              <div class="field">
+                <span id="f-label">Passport</span>
+                <div class="drop" id="drop"><i data-icon="upload"></i><span class="fname" id="fname">Choose a file or drop it here</span>
+                  <input id="file" type="file" aria-labelledby="f-label" aria-describedby="f-err"></div>
+                <button type="button" class="linkish" id="sample">Use a sample file</button>
+                <span class="err" id="f-err" role="alert"></span>
+              </div>
+              <button type="submit" class="btn" id="send">Send securely</button>
+              <span class="xs subtle">Sent only to Harbor Credit Union. The link stops working once you send.</span>
+            </form>
+            <div class="thanks" id="thanks" hidden>
+              <i data-icon="circle-check"></i><h2 style="font-size:15px">Thank you</h2>
+              <p class="xs muted">Harbor Credit Union has your answer. You can close this page.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="side">
+        <p class="lab"><i data-icon="building-2"></i>What the bank sees<button type="button" class="btn btn--ghost" id="replay"></button></p>
+        <div class="win">
+          <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Run</span></div>
+          <div class="win__body bank">
+            <div class="bank__head"><b>OFAC match review</b><span class="spacer"></span><span class="pill" id="state" aria-live="polite"></span></div>
+            <div class="req" aria-label="Request to the customer">
+              <span class="muted">Asked the customer for: <b style="font-weight:500;color:var(--ink)">Passport</b></span>
+              <i class="sk sk--lg" id="req-sk"></i>
+              <span class="file" id="answer" hidden><i data-icon="file-text"></i><span></span></span>
+            </div>
+            <ol class="steps" aria-label="Steps of the run">
+              <li><span class="chk is-done" data-step="0"></span><span>Get the completed onboarding and its hit</span></li>
+              <li><span class="chk" data-step="1"></span><span>Read the passport</span><span class="note" data-note="1"></span></li>
+              <li><span class="chk" data-step="2"></span><span>Compare the details</span><span class="note" data-note="2"></span></li>
+            </ol>
+          </div>
+        </div>
+        <p class="xs subtle">In this demo the file never leaves your browser. Only its name is shown.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+const MAX_BYTES = 20 * 1024 * 1024, SAMPLE = 'passport-photo-page.jpg';
+const $ = (id) => document.getElementById(id);
+const demo = $('demo');
+document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
+$('replay').innerHTML = `${icon('refresh-cw')} Replay`;
+
+let s, seq = 0;
+function paint() {
+  const answered = s.run !== 'waiting';
+  $('form').hidden = answered;
+  const th = $('thanks');
+  if (answered && th.hidden) { th.hidden = false; th.classList.remove('fade-in'); void th.offsetWidth; th.classList.add('fade-in'); }
+  if (!answered) th.hidden = true;
+  $('drop').className = `drop${s.file ? ' has' : ''}${s.err ? ' bad' : ''}`;
+  $('fname').textContent = s.file ? s.file.name : 'Choose a file or drop it here';
+  $('f-err').textContent = s.err;
+  $('file').setAttribute('aria-invalid', String(!!s.err));
+  const send = $('send');
+  send.disabled = s.busy; send.setAttribute('aria-busy', String(s.busy));
+  send.innerHTML = s.busy ? `${icon('loader-circle', 'spin')} Sending` : 'Send securely';
+  const st = $('state');
+  st.className = `pill ${answered ? 'pill--ok' : 'pill--wait'}`;
+  st.textContent = answered ? 'The customer answered' : 'Waiting for the customer';
+  $('req-sk').hidden = answered;
+  $('answer').hidden = !answered;
+  if (answered) $('answer').lastElementChild.textContent = `Passport: ${s.file.name}`;
+  const chk = (i, cls) => { document.querySelector(`[data-step="${i}"]`).className = `chk${cls ? ` ${cls}` : ''}`; };
+  const note = (i, t) => { document.querySelector(`[data-note="${i}"]`).textContent = t; };
+  chk(1, { waiting: 'is-wait', running: 'is-run', continued: 'is-done' }[s.run]);
+  note(1, { waiting: 'waiting for the customer', running: 'reading the new copy', continued: '' }[s.run]);
+  chk(2, s.run === 'continued' ? 'is-run' : ''); note(2, s.run === 'continued' ? 'running' : '');
+}
+
+async function submit() {
+  if (s.busy || s.run !== 'waiting') return;
+  const my = seq;
+  // As in the product: a file over 20 MB is caught before sending, a missing file by the server.
+  if (s.file && s.file.size > MAX_BYTES) { s.err = 'The file is larger than 20 MB.'; return paint(); }
+  s.busy = true; s.err = ''; paint();
+  await wait(900); if (my !== seq) return;
+  s.busy = false;
+  if (!s.file) { s.err = 'Attach a file.'; return paint(); }
+  s.run = 'running'; paint();
+  await wait(1600); if (my !== seq) return;
+  s.run = 'continued'; paint();
+}
+
+const pick = (f) => { s.file = f; s.err = ''; paint(); };
+async function autoplay() {
+  const my = seq;
+  await wait(1400); if (my !== seq) return;
+  pick({ name: SAMPLE, size: 2.4e6 });
+  await wait(1200); if (my !== seq) return;
+  submit();
+}
+function reset(auto) {
+  seq++; s = { file: null, err: '', busy: false, run: 'waiting' };
+  $('file').value = ''; paint();
+  if (auto && !reduced) autoplay();
+}
+
+// Anything the visitor does in the customer's page stops the autoplay.
+const takeOver = (e) => { if (e.isTrusted && !s.busy) seq++; };
+$('form').addEventListener('pointerdown', takeOver);
+$('form').addEventListener('keydown', takeOver);
+$('file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; pick(f ? { name: f.name, size: f.size } : null); });
+$('sample').onclick = () => pick({ name: SAMPLE, size: 2.4e6 });
+$('form').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+$('replay').onclick = () => reset(true);
+
+if (reduced) { reset(false); s.file = { name: SAMPLE, size: 2.4e6 }; s.run = 'continued'; paint(); }
+else {
+  reset(false);
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); autoplay(); } }, { threshold: 0.3 });
+  io.observe(demo);
+}
+</script>
+</body>
+</html>

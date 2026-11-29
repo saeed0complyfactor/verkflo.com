@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Run replay · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+  .win__body { display: flex; flex-direction: column; gap: 10px; }
+  .head { display: flex; align-items: center; gap: 8px; } .head b { font-weight: 500; font-size: 13px; }
+  .steps { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+  .steps li { border-bottom: 1px solid var(--line); }
+  .row-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 6px 4px; border: 0; background: none; text-align: left; font-size: 12px; line-height: 18px; cursor: pointer; }
+  .row-btn:hover:not(:disabled) { background: var(--bg); } .row-btn:disabled { cursor: default; }
+  .row-btn .ico { color: var(--ink-3); } .row-btn .what { flex: 1; min-width: 0; }
+  .row-btn img { border-radius: 3px; flex: none; }
+  .row-btn time { font: 11px/1 var(--mono); color: var(--ink-3); width: 30px; text-align: right; }
+  .row-btn .chev { transition: transform .3s var(--ease); } .row-btn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .chk.is-wait { border-color: var(--wait); border-style: dashed; }
+  .detail { display: flex; flex-direction: column; gap: 8px; margin: 0 4px 10px 30px; padding: 10px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .detail .row { flex-wrap: wrap; gap: 6px; }
+  .detail q { color: var(--ink); }
+  .summary { font-size: 12px; line-height: 18px; color: var(--ink-2); min-height: 36px; } .summary strong { color: var(--ink); font-weight: 600; }
+  .ask { display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .ask b { color: var(--ink); font-weight: 500; font-size: 13px; }
+  @media (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } .row-btn .type { display: none; } .detail { margin-left: 4px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Run replay</h1><span class="tag">Sample data</span><span class="spacer"></span>
+    <button class="btn btn--ghost" id="replay" type="button"></button></div>
+  <div class="stage">
+    <div class="pair">
+      <section class="win" aria-label="The run">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Run · OFAC match review v1.3</span></div>
+        <div class="win__body">
+          <div class="head"><b>Screening hit: Rowan Tierney (sample)</b><span class="spacer"></span><span class="pill" id="state" role="status" aria-live="polite">Waiting</span></div>
+          <ol class="steps" id="steps"></ol>
+          <p class="summary" id="summary" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="win" aria-label="Review request">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Reviews</span></div>
+        <div class="win__body"><div class="ask" id="empty"><i class="sk sk--md"></i><i class="sk sk--lg"></i><i class="sk sk--sm"></i><span class="xs subtle">Nothing to review yet.</span></div>
+          <div class="ask fade-in" id="ask" hidden>
+            <span class="eyebrow">Review requested</span>
+            <b>Possible sanctions match</b>
+            <span>The agent recommends <strong>Stop</strong>. A stop always needs a person.</span>
+            <i class="sk sk--lg"></i><i class="sk sk--md"></i>
+            <div class="row"><span class="pill pill--wait">Waiting for J. Park</span><span class="xs subtle">Due in 3h 12m</span></div>
+            <span class="xs subtle">J. Park can agree with the agent, or override it with a reason. The run carries on from the answer.</span>
+          </div></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// The sample run that stops for a person, in plain English. Times are elapsed m:ss.
+const SUMSUB = '<img src="/assets/logos/sumsub.png" alt="" width="14" height="14">';
+const STEPS = [
+  { ico: 'cloud-download', type: 'Fetch', logo: SUMSUB, what: 'Fetched the completed onboarding and its screening hit', at: '0:01', ms: 900,
+    detail: '<div class="row"><span class="tag">Onboarding: completed</span><span class="tag">List: SDN</span><span class="tag">Name score 0.91</span></div><span>The completed onboarding came from the KYC vendor. Its screening hit scores above the 0.85 threshold, so the hit is reviewed.</span><i class="sk sk--md"></i>' },
+  { ico: 'scan-text', type: 'Extract', what: "Read name, date of birth and passport number from the passport", at: '0:05', ms: 1300,
+    detail: '<span>Every value is tied to page 1 of the passport.</span><i class="sk sk--lg"></i><i class="sk sk--sm"></i>' },
+  { ico: 'scale', type: 'Compare', what: 'Compared date of birth and ID number with the listed entry', at: '0:08', ms: 1000,
+    detail: '<div class="row"><span class="pill pill--wait">Date of birth: match</span><span class="pill pill--wait">ID number: match</span></div><span>Compared in code, not by the model.</span>' },
+  { ico: 'split', type: 'Decide', what: 'Possible valid match: takes the valid match path', at: '0:08', ms: 600,
+    detail: '<span>From paragraph 5 of the procedure: <q>A match on either one makes it a possible valid match.</q></span><div class="row"><span class="tag">Valid match path</span></div>' },
+  { ico: 'flag', type: 'Conclude', what: 'Drafted the decision: stop and refer to compliance', at: '0:10', ms: 1000,
+    detail: "<span>The date of birth and passport number on the customer's passport match the listed entry. Under the procedure, that makes this a possible valid match, so the run stops and refers the case to compliance.</span>" },
+  { ico: 'user-check', type: 'Review', what: 'Paused for a sanctions analyst', at: '0:10', ms: 0, gate: true,
+    detail: '<span>The procedure says a possible valid match always goes to a sanctions analyst. Assigned to J. Park.</span><i class="sk sk--md"></i>' },
+];
+const $ = (id) => document.getElementById(id);
+$('replay').innerHTML = `${icon('refresh-cw')} Replay run`;
+// Built once; later states only toggle `hidden`, classes and ARIA, so .fade-in plays only when a row or detail first appears.
+$('steps').innerHTML = STEPS.map((s, i) => `<li class="fade-in" hidden><button class="row-btn" type="button" data-i="${i}" aria-expanded="false" aria-controls="d${i}">
+  <span class="chk"></span>${s.logo ?? icon(s.ico)}<span class="what">${esc(s.what)}</span><span class="tag type">${s.type}</span><time>${s.at}</time>${icon('chevron-right', 'chev')}</button>
+  <div class="detail fade-in" id="d${i}" hidden>${s.detail}</div></li>`).join('');
+const items = [...$('steps').children], btn = (i) => items[i].querySelector('button'), chk = (i) => items[i].querySelector('.chk');
+const setState = (text, cls) => { $('state').className = `pill ${cls}`; $('state').textContent = text; };
+const toggle = (i, open) => { btn(i).setAttribute('aria-expanded', open); $(`d${i}`).hidden = !open; };
+
+let run = 0;
+async function replay() {
+  const mine = ++run, live = () => mine === run; // a newer replay cancels this one
+  items.forEach((li, i) => { li.hidden = true; toggle(i, false); chk(i).className = 'chk'; });
+  $('summary').innerHTML = ''; $('ask').hidden = true; $('empty').hidden = false;
+  setState('Running', '');
+  for (const [i, s] of STEPS.entries()) {
+    items[i].hidden = false;
+    if (s.gate) break;
+    btn(i).disabled = true; chk(i).className = 'chk is-run';
+    await wait(s.ms); if (!live()) return;
+    btn(i).disabled = false; chk(i).className = 'chk is-done';
+  }
+  const last = STEPS.length - 1;
+  chk(last).className = 'chk is-wait'; btn(last).disabled = false;
+  setState('Waiting for review', 'pill--wait');
+  $('empty').hidden = true; $('ask').hidden = false;
+  $('summary').innerHTML = '<strong>Paused for review.</strong> 5 steps in 10 s. The agent recommends a stop, and J. Park decides. Open a step to see what it did.';
+}
+$('steps').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b && !b.disabled) toggle(Number(b.dataset.i), b.getAttribute('aria-expanded') !== 'true'); };
+$('replay').onclick = replay;
+// Start when the visual scrolls into view, like the site's own visuals.
+new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); replay(); } }, { threshold: 0.3 }).observe(document.querySelector('.stage'));
+</script>
+</body>
+</html>

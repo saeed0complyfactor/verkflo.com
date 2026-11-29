@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Blind review · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .rv-wrap { max-width: 980px; margin: 0 auto; }
+  .rv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
+  .rv-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--ink-3); }
+  .rv-steps li { display: flex; align-items: center; gap: 6px; transition: color .3s var(--ease); }
+  .rv-steps li.is-on { color: var(--ink); font-weight: 500; }
+  .rv-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; font-size: 13px; }
+  .rv-case { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .rv-name { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .rv-cmp li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+  .rv-cmp li:last-child { border-bottom: 1px solid var(--line); }
+  .rv-agent { display: flex; flex-direction: column; gap: 8px; min-height: 112px; padding: 12px; border: 1px dashed #d3d5d9; border-radius: 8px; }
+  .rv-agent.is-shown { border-style: solid; border-color: var(--line); background: var(--bg); }
+  .rv-agent p { font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .rv-hidden { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+  .rv-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-left: 20px; border-left: 1px solid var(--line); }
+  .rv-panel:focus { outline: none; }
+  .rv-panel > p { font-size: 12px; line-height: 18px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .chip { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12px; font-weight: 500; cursor: pointer; transition: background .2s var(--ease), border-color .2s var(--ease); }
+  .chip:hover { background: var(--frame); }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .sev { grid-template-columns: repeat(4, 1fr); }
+  .seg { display: inline-flex; align-self: flex-start; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--frame); }
+  .seg button { height: 26px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink-2); font-size: 12px; font-weight: 500; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(16,17,20,.1); }
+  .lbl { font-size: 11px; font-weight: 500; color: var(--ink-3); }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  textarea { width: 100%; min-height: 48px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12px; line-height: 18px; resize: vertical; }
+  .err { color: var(--bad); font-size: 11px; }
+  .note { padding: 8px 10px; border: 1px solid var(--ok-line); border-radius: 8px; background: var(--ok-bg); font-size: 12px; line-height: 18px; }
+  .btn { align-self: stretch; }
+  .hold { position: relative; overflow: hidden; }
+  .hold i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #fff; opacity: .7; transform-origin: left; animation: drain 10s linear forwards; }
+  @keyframes drain { to { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { .hold i { animation: none; } }
+  @media (max-width: 720px) {
+    .rv-grid { grid-template-columns: minmax(0, 1fr); }
+    .rv-panel { padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Blind review</h1><span class="tag">Sample data</span></div>
+  <section class="stage" id="demo" aria-label="Blind review demo, sample data"><div class="rv-wrap">
+    <div class="rv-head">
+      <ol class="rv-steps" id="steps">
+        <li><span class="chk"></span>Make your own call</li>
+        <li><span class="chk"></span>See the agent's call</li>
+        <li><span class="chk"></span>Agree or override</li>
+      </ol>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn--ghost" id="replay"></button>
+    </div>
+    <div class="win">
+      <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">sanctions review</span><span class="spacer"></span><span class="pill pill--wait" id="due"></span></div>
+      <div class="win__body rv-grid">
+        <div class="rv-case">
+          <div class="row"><span class="eyebrow">Possible sanctions list match</span></div>
+          <p class="rv-name" id="name"></p>
+          <span class="sk sk--md"></span>
+          <ul class="rv-cmp" id="cmp"></ul>
+          <div class="rv-agent" id="agent" aria-live="polite"></div>
+        </div>
+        <div class="rv-panel" id="panel" tabindex="-1" aria-label="Your decision"></div>
+      </div>
+    </div>
+    <p class="xs subtle" id="status" role="status" aria-live="polite" style="margin-top:10px"></p>
+  </div></section>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+const C = VK.reviewCase, AGENT = C.agent.label; // the agent's call: Stop
+const CALLS = ['Approve', 'Request information', 'Escalate', 'Stop'];
+const SEV = [['Sev 1', 'False approve or missed stop'], ['Sev 2', 'Unfaithful evidence or wrong path'], ['Sev 3', 'False reject or stop'], ['Sev 4', 'False escalate or incomplete rationale']];
+const WHY = "The date of birth and passport number on the customer's passport match the listed entry. Under the procedure, a match on either one is a possible valid match, so the run stops and the case goes to compliance.";
+const $ = (id) => document.getElementById(id);
+const hit = C.findings.find((f) => f.key === 'hit').value, score = C.findings.find((f) => f.key === 'name_score').value;
+
+$('name').textContent = hit.name;
+$('due').innerHTML = `${icon('clock')} ${esc(C.due)}`;
+$('cmp').innerHTML = `<li><span>Date of birth</span><span class="pill pill--bad">Match</span></li>
+  <li><span>Passport number</span><span class="pill pill--bad">Match</span></li>
+  <li><span>Name similarity</span><span class="mono">${score}</span></li>`;
+$('replay').innerHTML = `${icon('refresh-cw')} ${reduced ? 'Reset' : 'Replay'}`;
+
+let s, timer;
+const reset = () => { clearInterval(timer); s = { phase: 'blind', call: '', outcome: 'agree', decision: '', sev: '', reason: '', err: {} }; render(); };
+
+function agentHtml() {
+  if (s.phase === 'blind') return `<span class="rv-hidden">${icon('eye-off')} The agent's call stays hidden until you record yours</span><span class="sk sk--lg"></span><span class="sk sk--md"></span><span class="sk sk--sm"></span>`;
+  return `<div class="row fade-in" style="flex-wrap:wrap"><span class="eyebrow">Agent's call</span><span class="pill pill--bad">${AGENT}</span><span class="spacer"></span><span class="tag">Stop always needs a human</span></div><p class="fade-in">${esc(WHY)}</p>`;
+}
+
+function panelHtml() {
+  const err = (k) => (s.err[k] ? `<span class="err">${s.err[k]}</span>` : '');
+  const chips = (list, key, val, cls = '') => `<div class="chips ${cls}">${list.map((c) => `<button type="button" class="chip" data-${key}="${c}" aria-pressed="${c === val}">${c}</button>`).join('')}</div>`;
+  if (s.phase === 'blind') return `<span class="lbl">Your call</span><p class="muted">Judge the case yourself first. Only a call made before you see the agent's counts toward agreement.</p>
+    ${chips(CALLS, 'call', s.call)}${err('call')}<button type="button" class="btn" id="record">Record my call</button>`;
+  const same = s.call === AGENT;
+  const head = `<div class="row" style="flex-wrap:wrap"><span class="xs muted">You: <b>${esc(s.call)}</b> · Agent: <b>${AGENT}</b></span><span class="pill ${same ? 'pill--ok' : 'pill--wait'}">${same ? 'Blind match' : 'Different'}</span></div>`;
+  if (s.phase !== 'decide') {
+    const what = s.outcome === 'agree' ? `Agreed with the agent: <b>${AGENT}</b>. The case goes to compliance.`
+      : `Override recorded: <b>${esc(s.decision)}</b>, ${esc(s.sev)}. It counts against the agent's agreement on this procedure.`;
+    return `${head}<div class="note">${what}</div>` + (s.phase === 'held'
+      ? `<button type="button" class="btn hold" id="undo">${icon('undo-2')} Undo <span style="font-weight:400;font-variant-numeric:tabular-nums" id="left">sending in 10s</span><i></i></button>`
+      : `<p class="subtle">Sent and logged on the case, with your call${s.outcome === 'agree' ? '' : ', the reason'} and the time.</p><button type="button" class="btn btn--ghost" id="again">Start over</button>`);
+  }
+  const seg = `<div class="seg" role="group" aria-label="Agree or override"><button type="button" data-o="agree" aria-pressed="${s.outcome === 'agree'}">Agree</button><button type="button" data-o="override" aria-pressed="${s.outcome === 'override'}">Override</button></div>`;
+  const body = s.outcome === 'agree' ? `<p class="muted">You confirm the agent's call, <b>${AGENT}</b>, and the run continues.</p>`
+    : `<div class="field"><span class="lbl">Decision instead</span>${chips(CALLS.filter((c) => c !== AGENT), 'dec', s.decision)}${err('decision')}</div>
+      <div class="field"><span class="lbl">Severity of the agent's error</span>${chips(SEV.map(([l]) => l), 'sev', s.sev, 'sev')}
+        <span class="xs subtle">${s.sev ? esc(SEV.find(([l]) => l === s.sev)[1]) : 'Sev 1 is the most serious'}</span>${err('sev')}</div>
+      <label class="field"><span class="lbl">Reason</span><textarea id="reason" rows="2" placeholder="Required. What should the agent have done?">${esc(s.reason)}</textarea>${err('reason')}</label>`;
+  return `${head}${seg}${body}<button type="button" class="btn" id="submit">${s.outcome === 'agree' ? 'Confirm agreement' : 'Submit override'}</button>`;
+}
+
+const STATUS = { blind: 'Step 1 of 3: make your own call.', decide: "Step 3 of 3: the agent's call is shown. Agree or override.", held: 'Submitted. You can undo for 10 seconds.', done: 'Logged on the case.' };
+function render() {
+  const step = { blind: 0, decide: 2, held: 3, done: 3 }[s.phase];
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('is-on', i === step || (step === 2 && i === 1)); li.firstElementChild.classList.toggle('is-done', i < step || (step === 2 && i === 1)); });
+  const agent = $('agent'), html = agentHtml();
+  if (agent.dataset.html !== html) { agent.innerHTML = html; agent.dataset.html = html; agent.classList.toggle('is-shown', s.phase !== 'blind'); } // only on change, so the reveal plays once
+  const panel = $('panel'), a = document.activeElement, inPanel = panel.contains(a) && a !== panel;
+  const key = inPanel ? (a.id ? `#${a.id}` : ['call', 'o', 'dec', 'sev'].map((k) => (a.dataset[k] ? `[data-${k}="${a.dataset[k]}"]` : '')).join('')) : '';
+  panel.innerHTML = panelHtml();
+  if (inPanel) (key && panel.querySelector(key) || panel).focus(); // keep keyboard focus where it was
+  $('status').textContent = STATUS[s.phase];
+}
+
+function record() {
+  if (!s.call) { s.err = { call: 'Choose your call first.' }; return render(); }
+  s.err = {}; s.phase = 'decide'; s.outcome = s.call === AGENT ? 'agree' : 'override'; s.decision = s.outcome === 'override' ? s.call : ''; render();
+}
+function submit() {
+  s.err = {};
+  if (s.outcome === 'override') {
+    if (!s.decision) s.err.decision = 'Choose the decision the agent should have made.';
+    if (!s.sev) s.err.sev = 'Choose a severity.';
+    if (!s.reason.trim()) s.err.reason = 'A reason is required.';
+  }
+  if (Object.keys(s.err).length) return render();
+  s.phase = 'held'; render();
+  let left = 10;
+  timer = setInterval(() => { left -= 1; if ($('left')) $('left').textContent = `sending in ${left}s`; if (!left) { clearInterval(timer); s.phase = 'done'; render(); } }, 1000);
+}
+
+// Plays the story once: blind call, reveal, agree, undo window. Any visitor input stops it.
+let auto = 0;
+async function autoplay() {
+  const id = ++auto; reset();
+  if (reduced) return;
+  const step = async (ms, fn) => { await wait(ms); if (id !== auto) throw 0; fn(); };
+  try {
+    await step(1200, () => { s.call = AGENT; render(); });
+    await step(900, record);
+    await step(2200, submit);
+  } catch { /* cancelled */ }
+}
+
+const demo = $('demo');
+['pointerdown', 'keydown'].forEach((t) => demo.addEventListener(t, (e) => { if (!e.target.closest('#replay')) auto++; }));
+demo.addEventListener('input', (e) => { if (e.target.id === 'reason') s.reason = e.target.value; });
+demo.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'replay') autoplay();
+  if (b.dataset.call) { s.call = b.dataset.call; s.err = {}; render(); }
+  if (b.id === 'record') record();
+  if (b.dataset.o) { s.outcome = b.dataset.o; s.err = {}; render(); }
+  if (b.dataset.dec) { s.decision = b.dataset.dec; render(); }
+  if (b.dataset.sev) { s.sev = b.dataset.sev; render(); }
+  if (b.id === 'submit') submit();
+  if (b.id === 'undo') { clearInterval(timer); s.phase = 'decide'; render(); }
+  if (b.id === 'again') reset();
+});
+
+reset();
+// Start the story the first time the demo is on screen.
+const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); if (!s.call) autoplay(); } }, { threshold: 0.4 });
+io.observe(demo);
+</script>
+</body>
+</html>

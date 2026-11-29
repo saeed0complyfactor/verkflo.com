@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Compile · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .cmp { display: grid; grid-template-columns: minmax(0, 5fr) 32px minmax(0, 6fr); align-items: center; gap: 12px; }
+  .link { display: grid; place-items: center; color: var(--ink-3); }
+  .doc .win__body { display: flex; flex-direction: column; gap: 6px; }
+  .para { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-left: 2px solid transparent; border-radius: 4px; font-size: 12px; line-height: 18px; color: var(--ink-2); transition: background .3s var(--ease), border-color .3s var(--ease); }
+  .para.is-read { background: var(--frame); }
+  .para.is-hit { background: var(--wait-bg); border-left-color: var(--amber); }
+  .para .pill { align-self: flex-start; }
+  .agent .win__body { display: flex; flex-direction: column; gap: 12px; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .head b { font-weight: 500; font-size: 13px; }
+  .bar { height: 4px; border-radius: 2px; background: var(--frame); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .4s var(--ease); }
+  .status { font-size: 12px; color: var(--ink-3); min-height: 16px; }
+  .steps { display: flex; flex-direction: column; gap: 2px; min-height: 196px; }
+  .step { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; font-size: 12px; line-height: 20px; }
+  .step .ico { color: var(--ink-3); }
+  .step.is-sub { padding-left: 28px; }
+  .step .pill { margin-left: auto; }
+  .chips > * { white-space: normal; height: auto; min-height: 20px; padding-top: 2px; padding-bottom: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 20px; padding-top: 10px; border-top: 1px solid var(--line); }
+  @media (max-width: 720px) { .cmp { grid-template-columns: minmax(0, 1fr); } .link { transform: rotate(90deg); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Compile a procedure</h1><span class="tag">Sample data</span><span class="spacer"></span>
+    <button class="btn btn--ghost" id="again" type="button"></button></div>
+  <div class="stage">
+    <div class="cmp">
+      <section class="win doc" aria-label="The written procedure">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">sanctions-procedure.pdf</span></div>
+        <div class="win__body" id="doc"></div>
+      </section>
+      <span class="link" id="link"></span>
+      <section class="win agent" aria-label="The agent being built">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">OFAC match review · draft</span></div>
+        <div class="win__body">
+          <div class="head"><b>Building the agent</b><span class="spacer"></span><span class="pill" id="state">Waiting</span></div>
+          <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <ol class="steps" id="steps"></ol>
+          <div class="chips" id="chips"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// The sample OFAC match review procedure: 7 paragraphs. Three are shown as text; the rest stay as skeleton lines.
+const PARAS = [
+  { text: 'When the screening tool returns a possible match, open the alert before any payment is released.' },
+  { lines: ['sk--lg', 'sk--sm'] },
+  { text: 'Review a hit only when the name similarity score is 0.85 or higher.', note: 'Threshold' },
+  { lines: ['sk', 'sk--lg', 'sk--md'] },
+  { lines: ['sk', 'sk--md'] },
+  { text: 'A possible valid match always goes to a sanctions analyst.', note: 'Review gate' },
+  { lines: ['sk--md'] },
+];
+// The 7 steps built from it, with the paragraphs each one came from (from the sample spec, renamed in plain English).
+const STEPS = [
+  { ico: 'cloud-download', name: 'Fetch the completed onboarding and its hit', src: [0, 1] },
+  { ico: 'scan-text', name: "Read the customer's passport", src: [3] },
+  { ico: 'scale', name: 'Compare date of birth and ID numbers', src: [3] },
+  { ico: 'split', name: 'Possible valid match?', src: [4], pill: 'Yes or no' },
+  { ico: 'user-check', name: 'Analyst confirms the match', src: [5], sub: true, gate: true },
+  { ico: 'circle-stop', name: 'Stop and refer to compliance', src: [5], sub: true },
+  { ico: 'flag', name: 'Clear the hit and record why', src: [4, 6], sub: true },
+];
+const $ = (id) => document.getElementById(id);
+$('again').innerHTML = `${icon('refresh-cw')} Build again`;
+$('link').innerHTML = icon('arrow-right');
+// Built once; later states only toggle classes and `hidden`, so .fade-in plays when a row first appears.
+$('doc').innerHTML = PARAS.map((p, i) => `<p class="para" data-i="${i}">${p.text ? esc(p.text) : p.lines.map((w) => `<i class="sk ${w}"></i>`).join('')}${p.note ? `<span class="pill pill--wait fade-in" hidden>${p.note}</span>` : ''}</p>`).join('');
+$('steps').innerHTML = STEPS.map((s) => `<li class="step fade-in${s.sub ? ' is-sub' : ''}" hidden><span class="chk"></span>${icon(s.ico)}<span>${esc(s.name)}</span>${s.pill ? `<span class="tag">${s.pill}</span>` : ''}${s.gate ? '<span class="pill pill--wait fade-in" hidden>Review gate</span>' : ''}</li>`).join('');
+const CHIPS = [['tag', '7 steps'], ['tag', '1 threshold: name score 0.85 or higher'], ['tag', '1 review gate'], ['pill pill--wait', '4 questions to answer']];
+$('chips').innerHTML = CHIPS.map(([c, t]) => `<span class="${c} fade-in" hidden>${t}</span>`).join('');
+const paras = [...document.querySelectorAll('.para')], rows = [...document.querySelectorAll('.step')], chips = [...$('chips').children];
+
+const setState = (label, cls, pct, status) => { $('state').className = `pill ${cls}`; $('state').textContent = label; $('bar').style.width = `${pct}%`; $('status').textContent = status; };
+let run = 0;
+async function build() {
+  const mine = ++run, live = () => mine === run; // a newer build cancels this one
+  paras.forEach((p) => { p.classList.remove('is-read', 'is-hit'); p.querySelector('.pill')?.setAttribute('hidden', ''); });
+  rows.forEach((r) => { r.hidden = true; r.querySelector('.chk').className = 'chk'; r.querySelector('.pill--wait')?.setAttribute('hidden', ''); });
+  chips.forEach((c) => (c.hidden = true));
+  setState('Building', '', 4, 'Reading the procedure');
+  for (const p of paras) { p.classList.add('is-read'); await wait(140); if (!live()) return; }
+  paras.forEach((p) => p.classList.remove('is-read'));
+  setState('Building', '', 20, 'Building steps from each instruction');
+  for (const [i, s] of STEPS.entries()) {
+    paras.forEach((p, j) => p.classList.toggle('is-hit', s.src.includes(j)));
+    rows[i].hidden = false; rows[i].querySelector('.chk').className = 'chk is-run';
+    await wait(520); if (!live()) return;
+    rows[i].querySelector('.chk').className = 'chk is-done'; $('bar').style.width = `${20 + (i + 1) * 7}%`;
+  }
+  chips[0].hidden = false;
+  setState('Building', '', 75, 'Setting thresholds');
+  paras.forEach((p, j) => p.classList.toggle('is-hit', j === 2)); paras[2].querySelector('.pill').hidden = false;
+  await wait(900); if (!live()) return; chips[1].hidden = false;
+  setState('Building', '', 88, 'Placing review gates');
+  paras.forEach((p, j) => p.classList.toggle('is-hit', j === 5)); paras[5].querySelector('.pill').hidden = false; rows[4].querySelector('.pill--wait').hidden = false;
+  await wait(900); if (!live()) return; chips[2].hidden = false;
+  setState('Building', '', 96, 'Checking the build');
+  await wait(700); if (!live()) return;
+  paras.forEach((p) => p.classList.remove('is-hit'));
+  chips[3].hidden = false;
+  setState('Draft', 'pill--ok', 100, 'Built. 3 of the 4 questions must be answered before publishing.');
+}
+$('again').onclick = build;
+// Start when the visual scrolls into view, like the site's own visuals.
+new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); build(); } }, { threshold: 0.3 }).observe(document.querySelector('.stage'));
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Audit log · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  /* This slot sits in the site's dark controls section, so the tokens follow that section. */
+  :root { --bg: #141518; --surface: rgba(255,255,255,.05); --ink: #fff; --ink-2: #c9cbd1; --ink-3: #9a9da6; --line: rgba(255,255,255,.14); --frame: #1c1d21;
+    --tag-bg: rgba(255,255,255,.08); --sk: rgba(255,255,255,.12); --ok: #7ee0a5; --ok-bg: rgba(63,179,107,.16); --bad: #ff8f86; --bad-bg: rgba(229,103,95,.16); --focus: #7db3ef; --pink: #f26aa6; }
+  .proto-bar { background: #000; }
+  .btn { background: #fff; border-color: #fff; color: #141518; }
+  .btn:hover { background: #e4e5e8; }
+  .btn--ghost { background: transparent; border-color: var(--line); color: #fff; }
+  .btn--ghost:hover { background: rgba(255,255,255,.08); }
+  .pill:not(.pill--ok):not(.pill--bad):not(.pill--wait) { background: var(--tag-bg); color: var(--ink-3); }
+  .au { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .side h3 { font-size: 17px; }
+  .side p { color: var(--ink-3); font-size: 13px; line-height: 20px; }
+  .switch { display: inline-flex; align-items: center; gap: 10px; padding: 4px 0; border: 0; background: none; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .switch .track { position: relative; flex: none; width: 32px; height: 18px; border-radius: 999px; background: rgba(255,255,255,.2); transition: background .2s var(--ease); }
+  .switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
+  .switch[aria-checked="true"] .track { background: var(--pink); }
+  .switch[aria-checked="true"] .track::after { transform: translateX(14px); }
+  .notice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid rgba(255,143,134,.35); border-radius: 8px; background: var(--bad-bg); font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .notice .btn { height: 28px; font-size: 12px; }
+  .log { display: flex; flex-direction: column; gap: 10px; }
+  .log-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .log ul { display: grid; padding-left: 18px; border-left: 1px dotted #6b6f78; margin-left: 4px; }
+  .log li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 7px 8px; border-radius: 6px; font-size: 13px; transition: background .3s var(--ease); }
+  .log li::before { content: ""; position: absolute; left: -22px; top: 13px; width: 7px; height: 7px; border-radius: 50%; background: #6b6f78; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+  .log .t, .log .h { font: 400 11px var(--mono); color: var(--ink-3); }
+  .log .h { font-variant-numeric: tabular-nums; }
+  .log .why { grid-column: 2 / -1; font-size: 11px; color: var(--bad); }
+  .log .why:empty { display: none; }
+  .log li.is-ok::before { background: #fff; }
+  .log li.is-check { background: rgba(255,255,255,.06); }
+  .log li.is-check::before { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.18); }
+  .log li.is-bad { background: var(--bad-bg); }
+  .log li.is-bad::before { background: var(--bad); box-shadow: 0 0 0 4px rgba(255,143,134,.2); }
+  .log li.is-bad .h { color: var(--bad); }
+  .edited { color: var(--pink); }
+  @media (prefers-reduced-motion: reduce) { .switch .track, .switch .track::after, .log li, .log li::before { transition: none; } }
+  @media (max-width: 760px) {
+    .au { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px; }
+    .log li { grid-template-columns: 40px minmax(0, 1fr); }
+    .log .h { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Audit log</h1><span class="tag">Sample data</span></div>
+  <section class="au" id="demo" aria-label="Hash-chained audit log demo, sample data">
+    <div class="side">
+      <h3>Audit logging</h3>
+      <p>Every action is written to a log where each entry's hash is SHA-256 of the previous hash plus the entry. The check below recomputes the chain in your browser. Change one past entry and it fails at that entry.</p>
+      <span class="pill" id="badge" role="status" aria-live="polite"></span>
+      <button type="button" class="switch" role="switch" aria-checked="false" id="tamper"><span class="track"></span>Tamper with an entry</button>
+      <div id="notice" hidden></div>
+      <button type="button" class="btn btn--ghost" id="replay"></button>
+    </div>
+    <div class="log">
+      <p class="log-head"><span>17 Nov 2026</span><span class="spacer"></span><span>Hash</span></p>
+      <ul id="log" aria-label="Audit log entries"></ul>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// A few entries from version A's sample log, in plain English. [time, actor, action]
+const LOG = [
+  ['09:02', 'M. Ortiz', 'published OFAC match review v1.3'],
+  ['09:52', 'J. Park', 'recorded a blind call on case C-2291: Stop'],
+  ['09:53', 'J. Park', 'agreed with the agent on case C-2291'],
+  ['10:21', 'J. Park', "overrode the agent on case C-2307: Approve instead of Stop"],
+  ['11:42', 'System', 'finished the run on case C-2291: Stop'],
+  ['17:55', 'M. Ortiz', 'exported the audit log'],
+];
+const TAMPER = 3, TAMPERED = 'agreed with the agent on case C-2307: Stop';
+const PREV_HEAD = 'a3f1c9e07b5d2486f0e1d9c8b7a6958473625140f3e2d1c0b9a8f7e6d5c4b3a2'; // hash of the entry before this page
+const entries = LOG.map(([time, actor, action], i) => ({ seq: i + 1, time, actor, action, hash: '' }));
+const canonical = (e) => JSON.stringify([e.seq, e.time, e.actor, e.action]);
+const sha256 = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+const short = (h) => `${h.slice(0, 4)}…${h.slice(-4)}`;
+const $ = (id) => document.getElementById(id);
+
+$('replay').innerHTML = `${icon('refresh-cw')} ${reduced ? 'Reset' : 'Replay'}`;
+$('log').innerHTML = entries.map((e) => `<li><span class="t">${e.time}</span><span class="txt"></span><span class="h"></span><span class="why"></span></li>`).join('');
+const rows = [...$('log').children];
+let tampered = false, acked = false, run = 0;
+
+function paintEntry(i) {
+  const e = entries[i], li = rows[i];
+  li.querySelector('.txt').innerHTML = `${esc(e.actor)} <span class="${tampered && i === TAMPER ? 'edited' : ''}">${esc(e.action)}</span>`;
+  li.querySelector('.h').textContent = short(e.hash);
+}
+function badge(cls, html) { $('badge').className = `pill ${cls}`; $('badge').innerHTML = html; }
+
+// Recompute every hash from the stored entries; the first mismatch is where the chain breaks.
+async function verify() {
+  const id = ++run;
+  rows.forEach((li) => { li.className = ''; li.querySelector('.why').textContent = ''; });
+  $('notice').hidden = true;
+  let prev = PREV_HEAD, broken = -1;
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    rows[i].className = 'is-check';
+    badge('', `${icon('loader-circle', 'spin')} Checking the ${e.time} entry`);
+    const h = await sha256(prev + canonical(e));
+    await wait(260);
+    if (id !== run) return;
+    const ok = h === e.hash;
+    rows[i].className = ok ? 'is-ok' : 'is-bad';
+    if (!ok) { rows[i].querySelector('.why').textContent = `Stored ${short(e.hash)}, recomputed ${short(h)}. This entry changed after it was written.`; if (broken < 0) broken = i; }
+    prev = e.hash;
+  }
+  if (broken < 0) return badge('pill--ok', `${icon('shield-check')} Chain verified through the ${entries.at(-1).time} entry`);
+  badge('pill--bad', `${icon('triangle-alert')} Verification failed at the ${entries[broken].time} entry`);
+  acked = false; renderNotice(broken);
+}
+function renderNotice(broken) {
+  $('notice').hidden = false;
+  $('notice').innerHTML = `<div class="notice" role="alert"><span>Entries from ${entries[broken].time} on may have been altered. Export the log and investigate.
+    ${acked ? 'An admin acknowledged this, so publishing is allowed again. The chain is still broken.' : 'Publishing is blocked until an admin acknowledges this.'}</span>
+    ${acked ? '' : `<button type="button" class="btn" data-ack="${broken}">Acknowledge</button>`}</div>`;
+}
+
+function setTamper(on) {
+  tampered = on;
+  entries[TAMPER].action = on ? TAMPERED : LOG[TAMPER][2];
+  $('tamper').setAttribute('aria-checked', String(on));
+  paintEntry(TAMPER);
+  return verify();
+}
+
+// Plays once: write and verify the log, then tamper with one entry. Any visitor input stops it.
+let auto = 0;
+async function autoplay() {
+  const id = ++auto;
+  await setTamper(false);
+  if (reduced) return;
+  await wait(2200);
+  if (id === auto) setTamper(true);
+}
+
+const demo = $('demo');
+['pointerdown', 'keydown'].forEach((t) => demo.addEventListener(t, (e) => { if (!e.target.closest('#replay')) auto++; }));
+demo.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'tamper') setTamper(!tampered);
+  if (b.id === 'replay') autoplay();
+  if (b.dataset.ack) { acked = true; renderNotice(Number(b.dataset.ack)); $('tamper').focus(); }
+});
+
+(async () => {
+  if (!crypto.subtle) { badge('pill--wait', 'This browser cannot compute SHA-256 here, so the chain cannot be checked'); $('tamper').disabled = true; return; }
+  let prev = PREV_HEAD; // write the log: each hash covers the previous hash and the entry
+  for (const e of entries) { e.hash = await sha256(prev + canonical(e)); prev = e.hash; }
+  entries.forEach((_, i) => paintEntry(i));
+  badge('', 'Not yet verified');
+  // Start the story the first time the demo is on screen.
+  const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); autoplay(); } }, { threshold: 0.3 });
+  io.observe(demo);
+})();
+</script>
+</body>
+</html>

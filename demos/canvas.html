@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Procedure canvas · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .cv { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+  .cv__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .cv__status { font-size: 12px; color: var(--ink-3); min-height: 16px; }
+  .flow { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; align-items: end; }
+  .flow > * { position: relative; z-index: 1; }
+  .links { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .links path { fill: none; stroke: #c4c6cd; stroke-width: 1; transition: stroke .3s var(--ease), opacity .3s var(--ease); }
+  .links path.is-on { stroke: var(--ink); stroke-width: 1.5; }
+  .is-path .links path:not(.is-on) { opacity: .35; }
+  .main { display: grid; gap: 18px; }
+  .lanes { display: grid; gap: 22px; }
+  .lane__k { display: block; margin-bottom: 6px; font: 500 11px/1 var(--mono); color: var(--ink-3); }
+  .lane__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: center; }
+  .node { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
+    font-size: 12px; line-height: 15px; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(16,17,20,.04); transition: border-color .3s var(--ease), opacity .3s var(--ease), box-shadow .3s var(--ease); }
+  .node:hover { border-color: #c9ccd1; }
+  .node[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .node__ico { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 6px; background: var(--frame); color: var(--ink-2); }
+  .node__n { margin-left: auto; padding-left: 6px; font: 500 10px/1 var(--mono); color: var(--ink-3); }
+  .node--gate .node__ico { background: var(--wait-bg); color: var(--wait); }
+  .node--end { justify-content: center; border-radius: 999px; font-weight: 500; padding: 6px 12px; }
+  .node--ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+  .node--bad { background: var(--bad-bg); border-color: var(--bad-line); color: var(--bad); }
+  .node .chk { display: none; }
+  .is-path .node:not(.on-path) { opacity: .4; }
+  .node.is-lit .chk { display: inline-grid; }
+  .node.is-lit .chk::after { content: ''; width: 5px; height: 3px; margin-top: -1px; border: solid #fff; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+  .node--end .chk { margin-left: 2px; }
+  .detail .win__body { display: grid; gap: 12px; font-size: 12px; line-height: 17px; }
+  .detail h3 { font-size: 14px; line-height: 19px; }
+  .detail .k { font: 500 11px/1 var(--mono); color: var(--ink-3); margin-bottom: 6px; }
+  .detail .jump { border: 0; background: none; padding: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; }
+  .gate { display: flex; gap: 8px; padding: 10px; border-radius: 8px; background: var(--wait-bg); color: var(--wait); }
+  .src { display: grid; gap: 6px; padding: 10px; border-radius: 8px; background: var(--frame); }
+  .procs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .procs .btn { height: 28px; font-size: 12px; }
+  .waitbox { display: flex; gap: 8px; padding: 10px; border-radius: 8px; border: 1px dashed #c9ccd1; color: var(--ink-2); }
+  .node--wait .node__ico { background: var(--surface); border: 1px dashed #b9bcc2; }
+  @media (max-width: 960px) { .cv { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .flow { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .main { width: 70%; margin-inline: auto; gap: 16px; }
+    .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .lane__row { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .lane__k { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Procedure canvas</h1><span class="tag">Sample data</span></div>
+  <div class="stage">
+    <div class="procs" id="procs" role="group" aria-label="Procedure"></div>
+    <div class="cv__bar">
+      <button type="button" class="btn btn--ghost" id="path" aria-pressed="false"></button>
+      <button type="button" class="btn btn--ghost" id="replay"></button>
+      <span class="cv__status" id="status" aria-live="polite"></span>
+    </div>
+    <div class="cv">
+      <div class="flow" id="flow">
+        <div class="main" id="main" aria-label="Main path" role="group"></div>
+        <div class="lanes">
+          <div><span class="lane__k" id="k0"></span><div class="lane__row" id="lane0" role="group"></div></div>
+          <div><span class="lane__k" id="k1"></span><div class="lane__row" id="lane1" role="group"></div></div>
+        </div>
+      </div>
+      <section class="win detail" aria-label="Selected step">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title" id="ptitle"></span></div>
+        <div class="win__body" id="detail" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// Three sample procedures drawn the same way: a main column, then two lanes. Steps numbered in reading order.
+const PROCS = {
+  ofac: {
+    tab: 'Sanctions hit review', title: 'OFAC match review · v1.3',
+    note: 'Sample run: the passport date of birth does not match the listed one, so the hit is cleared.',
+    lanes: [['If no', [7, 'ok']], ['If yes', [5, 6, 'stop']]],
+    path: [1, 2, 3, 4, 7, 'ok'], start: '4',
+    N: {
+      1: { ico: 'cloud-download', kind: 'Fetch', label: 'Get the completed onboarding', text: 'Pull the customer\'s completed onboarding inquiry from your KYC vendor (Sumsub, Veriff or Persona) or your own system, with its screening hit and the listed entry it matched.', uses: 'KYC vendor or your own system', sec: 1, next: [[2, 'Then']] },
+      2: { ico: 'scan-text', kind: 'Read', label: 'Read the passport', text: "Read the customer's name, date of birth, nationality and passport number from the passport.", sec: 1, next: [[3, 'Then']] },
+      3: { ico: 'scale', kind: 'Compare', label: 'Compare identifiers', text: "Compare date of birth and identification numbers on the list entry with the customer's.", sec: 1, next: [[4, 'Then']] },
+      4: { ico: 'split', kind: 'Decide', label: 'Date of birth or ID match?', text: 'A match on date of birth or an identification number makes the hit a possible valid match.', rule: true, sec: 1, next: [[5, 'If yes'], [7, 'If no']] },
+      7: { ico: 'flag', kind: 'Conclude', label: 'Clear the hit', text: 'Clear the hit and record the identifiers compared.', sec: 3, next: [['ok', 'Ends with']] },
+      ok: { end: 'ok', label: 'Approve', text: 'Ends the case with Approve. The note must give the findings and the rule applied.', ungated: true },
+      5: { ico: 'user-check', kind: 'Review', label: 'Analyst confirms', text: 'A sanctions analyst confirms the valid match.', gate: 'sanctions analyst', sec: 2, next: [[6, 'When the analyst agrees']] },
+      6: { ico: 'flag', kind: 'Conclude', label: 'Stop and refer', text: 'Stop the transaction and refer the case to compliance.', sec: 2, next: [['stop', 'Ends with']] },
+      stop: { end: 'bad', label: 'Stop', text: 'Ends the case with Stop. The note must give the findings and the rule applied.' },
+    },
+  },
+  media: {
+    tab: 'Adverse media search', title: 'Adverse media review · v1.0',
+    note: 'Sample run: a news article ties the customer to a fraud case, so an analyst confirms and the case is escalated.',
+    lanes: [['If no', [7, 'clear']], ['If yes', [5, 6, 'esc']]],
+    path: [1, 2, 3, 4, 5, 6, 'esc'], start: '2',
+    N: {
+      1: { ico: 'cloud-download', kind: 'Fetch', label: 'Get the completed onboarding', text: "Pull the customer's completed onboarding inquiry from your KYC vendor (Sumsub, Veriff or Persona) or your own system: name, date of birth, country and known aliases.", uses: 'KYC vendor or your own system', sec: 1, next: [[2, 'Then']] },
+      2: { ico: 'search', kind: 'Search', label: 'Search the web and news', text: 'Search the open web and news sources for the name and its aliases, with the risk terms your procedure lists.', sec: 1, next: [[3, 'Then']] },
+      3: { ico: 'scan-text', kind: 'Read', label: 'Read each result', text: 'Read every article found and pull out who it is about, the allegation, the date and the source.', sec: 2, next: [[4, 'Then']] },
+      4: { ico: 'split', kind: 'Decide', label: 'Same person and a relevant crime?', text: 'An article counts when its details match the customer and it reports a crime your procedure lists.', rule: true, sec: 2, next: [[5, 'If yes'], [7, 'If no']] },
+      7: { ico: 'flag', kind: 'Conclude', label: 'Record the search', text: 'Record the searches run and why each result was set aside, for example a different date of birth.', sec: 3, next: [['clear', 'Ends with']] },
+      clear: { end: 'ok', label: 'No adverse media', text: 'Ends the check with no adverse media. The note lists every search and result.', ungated: true },
+      5: { ico: 'user-check', kind: 'Review', label: 'Analyst confirms', text: 'An analyst reads the flagged articles next to the customer file and confirms the match.', gate: 'financial crime analyst', sec: 3, next: [[6, 'When the analyst agrees']] },
+      6: { ico: 'flag', kind: 'Conclude', label: 'Raise the risk rating', text: 'Raise the customer to high risk and attach the articles to the case.', sec: 3, next: [['esc', 'Ends with']] },
+      esc: { end: 'bad', label: 'Escalate', text: 'Ends the check with Escalate. The case goes to compliance with the articles and the analyst note.' },
+    },
+  },
+  kyb: {
+    tab: 'Corporate onboarding', title: 'Corporate onboarding · v1.0',
+    note: 'Sample run: one owner is in a high-risk country, so the customer is asked for more documents, then a senior reviewer approves.',
+    lanes: [['If yes', [5, 6, 7]], ['If no', [8, 9, 'done']]],
+    path: [1, 2, 3, 4, 5, 6, 7, 8, 9, 'done'], start: '5',
+    N: {
+      1: { ico: 'cloud-download', kind: 'Fetch', label: 'Get the completed onboarding', text: 'Pull the company\'s completed onboarding journey from your KYC vendor (Sumsub, Veriff or Persona) or your own system, with every document the customer provided: registry extract, ownership chart, IDs of directors and owners.', uses: 'KYC vendor or your own system', sec: 1, next: [[2, 'Then']] },
+      2: { ico: 'scan-text', kind: 'Read', label: 'Review every document', text: 'Read each document, check it against your list of required documents and note anything missing, expired or inconsistent.', sec: 1, next: [[3, 'Then']] },
+      3: { ico: 'search', kind: 'Screen', label: 'Screen the company and owners', text: 'Screen the company, its directors and every owner over 25% for sanctions, PEP and adverse media.', uses: 'screening connection', sec: 2, next: [[4, 'Then']] },
+      4: { ico: 'split', kind: 'Decide', label: 'High risk or documents missing?', text: 'Your risk rules decide if the file needs more: a high-risk country, a complex ownership chain or a missing document.', rule: true, sec: 2, next: [[5, 'If yes'], [8, 'If no']] },
+      5: { ico: 'send', kind: 'Request', label: 'Ask for more documents', text: 'Send the customer a secure link asking for the documents the risk calls for, such as source of funds for the owner.', sec: 3, next: [[6, 'Then']] },
+      6: { ico: 'clock', kind: 'Wait', label: 'Customer uploads', text: 'The run waits for the customer. It picks up again when the documents arrive.', wait: true, sec: 3, next: [[7, 'When the documents arrive']] },
+      7: { ico: 'scan-text', kind: 'Read', label: 'Review the new documents', text: 'Read the new documents and check they answer what was asked. Anything still missing is asked for again.', sec: 3, next: [[8, 'Then back to']] },
+      8: { ico: 'file-text', kind: 'Draft', label: 'Complete the review', text: 'Draft the onboarding review: findings, risk rating, documents relied on and the rule applied at each branch.', sec: 4, next: [[9, 'Then']] },
+      9: { ico: 'user-check', kind: 'Review', label: 'Senior reviewer decides', text: 'A senior reviewer reads the review next to the documents and approves or rejects the customer.', gate: 'senior reviewer', sec: 4, next: [['done', 'Ends with']] },
+      done: { end: 'ok', label: 'Approve or reject', text: 'Ends the onboarding with the senior reviewer\'s decision and reason, recorded in the audit log.' },
+    },
+  },
+};
+
+let P, N, PATH, ON, ONEDGE, selected, pathOn = false, timer = 0, playing = false, svg;
+const flow = document.getElementById('flow');
+const name = (id) => (N[id].end ? `End: ${N[id].label}` : `Step ${id}: ${N[id].label}`);
+const nodeEl = (id) => flow.querySelector(`.node[data-id="${id}"]`);
+const status = document.getElementById('status');
+
+function build(key) {
+  stop();
+  P = PROCS[key]; N = P.N; PATH = P.path;
+  ON = new Set(PATH.map(String));
+  ONEDGE = new Set(PATH.slice(1).map((b, i) => `${PATH[i]}>${b}`));
+  document.querySelectorAll('#procs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === key)));
+  document.getElementById('ptitle').textContent = P.title;
+  const box = { main: document.getElementById('main'), 0: document.getElementById('lane0'), 1: document.getElementById('lane1') };
+  Object.values(box).forEach((b) => (b.innerHTML = ''));
+  const laneOf = {};
+  P.lanes.forEach(([k, ids], i) => { document.getElementById(`k${i}`).textContent = k; box[i].setAttribute('aria-label', k); ids.forEach((id) => (laneOf[id] = i)); });
+  for (const id of Object.keys(N)) {
+    const n = N[id], el = document.createElement('button');
+    el.type = 'button'; el.dataset.id = id;
+    el.className = `node${n.end ? ` node--end node--${n.end}` : ''}${n.gate ? ' node--gate' : ''}${n.wait ? ' node--wait' : ''}${ON.has(id) ? ' on-path' : ''}`;
+    el.setAttribute('aria-label', name(id));
+    el.innerHTML = n.end ? `${esc(n.label)}<span class="chk is-done" aria-hidden="true"></span>`
+      : `<span class="node__ico">${icon(n.ico)}</span><span>${esc(n.label)}</span><span class="node__n">${id}</span><span class="chk is-done" aria-hidden="true"></span>`;
+    (laneOf[id] === undefined ? box.main : box[laneOf[id]]).appendChild(el);
+  }
+  // Lanes keep their declared order (object keys put numbers first).
+  P.lanes.forEach(([, ids], i) => ids.forEach((id) => box[i].appendChild(nodeEl(id))));
+  const edges = Object.entries(N).flatMap(([a, n]) => (n.next || []).map(([b]) => [a, String(b)]));
+  flow.querySelector('.links')?.remove();
+  flow.insertAdjacentHTML('afterbegin', `<svg class="links" aria-hidden="true" focusable="false">${edges.map(([a, b]) => `<path data-a="${a}" data-b="${b}"${ONEDGE.has(`${a}>${b}`) ? ' data-on' : ''}/>`).join('')}</svg>`);
+  svg = flow.querySelector('.links');
+  drawLinks();
+  selected = P.start;
+  play();
+}
+
+// Same curve as the site's router: horizontal when the target sits to the right, vertical otherwise.
+function drawLinks() {
+  if (!svg) return;
+  const r = flow.getBoundingClientRect();
+  svg.querySelectorAll('path').forEach((p) => {
+    const s = nodeEl(p.dataset.a).getBoundingClientRect(), t = nodeEl(p.dataset.b).getBoundingClientRect();
+    let d;
+    if (t.left >= s.right - 1) {
+      const a = s.right - r.left, b = s.top + s.height / 2 - r.top, c = t.left - r.left, e = t.top + t.height / 2 - r.top;
+      d = `M${a} ${b}C${(a + c) / 2} ${b} ${(a + c) / 2} ${e} ${c} ${e}`;
+    } else {
+      const a = s.left + s.width / 2 - r.left, b = s.bottom - r.top, c = t.left + t.width / 2 - r.left, e = t.top - r.top;
+      d = `M${a} ${b}C${a} ${(b + e) / 2} ${c} ${(b + e) / 2} ${c} ${e}`;
+    }
+    p.setAttribute('d', d);
+  });
+}
+new ResizeObserver(drawLinks).observe(flow);
+
+function detail() {
+  const n = N[selected];
+  const jumps = (n.next || []).map(([to, cap]) => `<div><span class="muted">${cap}</span> <button type="button" class="jump" data-go="${to}">${esc(name(to))}</button></div>`).join('');
+  document.getElementById('detail').innerHTML = `<div class="fade-in" style="display:grid;gap:12px">
+    <div class="row"><span class="pill${n.end === 'ok' ? ' pill--ok' : n.end === 'bad' ? ' pill--bad' : n.gate ? ' pill--wait' : ''}">${n.end ? 'End' : n.kind}</span>${n.end ? '' : `<span class="tag">Step ${selected}</span>`}</div>
+    <h3>${esc(n.end ? `Ends the case: ${n.label}` : n.label)}</h3>
+    <p class="muted">${esc(n.text)}</p>
+    ${n.uses ? `<div class="row xs">${icon('plug')}<span>Uses the ${esc(n.uses)}</span></div>` : ''}
+    ${n.rule ? `<div class="src"><div class="k">Rule, checked in code</div><span class="sk sk--lg"></span><span class="sk sk--sm"></span></div>` : ''}
+    ${n.gate ? `<div class="gate">${icon('shield-check')}<span><b style="font-weight:500">Review gate: ${esc(n.gate)}.</b> Runs every time. The reviewer can agree or override.</span></div>` : ''}
+    ${n.wait ? `<div class="waitbox">${icon('clock')}<span>The run pauses here and resumes when the customer replies.</span></div>` : ''}
+    ${n.end ? `<p class="xs subtle">${n.ungated ? 'Reached without a review gate.' : 'Reached only after the reviewer decides at the review gate.'}</p>` : ''}
+    ${jumps ? `<div class="xs" style="display:grid;gap:4px">${jumps}</div>` : ''}
+    ${n.sec ? `<div class="src"><div class="k">${icon('file-text')} From section ${n.sec} of the written procedure</div><span class="sk sk--lg"></span><span class="sk sk--md"></span></div>` : ''}
+  </div>`;
+}
+function select(id) {
+  selected = String(id);
+  flow.querySelectorAll('.node').forEach((el) => el.setAttribute('aria-pressed', el.dataset.id === selected));
+  detail();
+}
+function setPath(on) {
+  pathOn = on;
+  const b = document.getElementById('path');
+  b.setAttribute('aria-pressed', on);
+  b.innerHTML = `${icon('route')}${on ? 'Hide the run path' : 'Show the path one run took'}`;
+  flow.classList.toggle('is-path', on);
+  svg.querySelectorAll('path').forEach((p) => p.classList.toggle('is-on', on && p.hasAttribute('data-on')));
+  status.textContent = on ? P.note : 'Click a step to see it.';
+}
+const lightAll = (on) => flow.querySelectorAll('.node.on-path').forEach((el) => el.classList.toggle('is-lit', on));
+
+// Auto-play: walk the run's path once, the detail following each step. Any click stops it.
+function stop() { clearTimeout(timer); playing = false; }
+function play() {
+  stop(); lightAll(false); setPath(true);
+  if (reduced) { lightAll(true); select(P.start); return; }
+  playing = true;
+  let i = 0;
+  const tick = () => {
+    if (!playing) return;
+    nodeEl(PATH[i]).classList.add('is-lit'); select(PATH[i]);
+    if (++i < PATH.length) timer = setTimeout(tick, 1000); else playing = false;
+  };
+  timer = setTimeout(tick, 500);
+}
+
+document.getElementById('procs').innerHTML = Object.entries(PROCS).map(([k, p]) => `<button type="button" class="btn btn--ghost" data-p="${k}" aria-pressed="false">${esc(p.tab)}</button>`).join('');
+document.getElementById('procs').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) build(b.dataset.p); });
+flow.addEventListener('click', (e) => { const n = e.target.closest('.node'); if (n) { stop(); lightAll(pathOn); select(n.dataset.id); } });
+document.getElementById('detail').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) { stop(); lightAll(pathOn); select(b.dataset.go); nodeEl(b.dataset.go).focus(); } });
+document.getElementById('path').onclick = () => { stop(); setPath(!pathOn); lightAll(pathOn); };
+const rp = document.getElementById('replay');
+rp.innerHTML = `${icon('refresh-cw')}Replay`;
+rp.onclick = play;
+build(new URLSearchParams(location.search).get('p') in PROCS ? new URLSearchParams(location.search).get('p') : 'ofac');
+</script>
+</body>
+</html>

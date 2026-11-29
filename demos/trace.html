@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Step to source · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+  .win__body { display: flex; flex-direction: column; gap: 4px; }
+  .sec { margin: 8px 0 2px 6px; font: 500 11px/16px var(--font); color: var(--ink-3); } .sec:first-child { margin-top: 0; }
+  .step, .para { display: flex; width: 100%; border: 1px solid transparent; border-radius: 6px; background: none; text-align: left; cursor: pointer; transition: background .3s var(--ease), border-color .3s var(--ease); }
+  .step { align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; line-height: 20px; }
+  .step .n { width: 14px; font: 500 11px/20px var(--mono); color: var(--ink-3); }
+  .step .ico { color: var(--ink-3); }
+  .step:hover, .para:hover { background: var(--frame); }
+  .step[aria-pressed="true"] { background: var(--frame); border-color: var(--line); font-weight: 500; }
+  .step[aria-pressed="true"] .ico { color: var(--ink); }
+  .para { flex-direction: column; gap: 6px; padding: 8px 10px; border-left: 2px solid transparent; border-radius: 4px; font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .para .sk { flex: none; }
+  .para.is-hit { background: var(--wait-bg); border-left-color: var(--amber); color: var(--ink); }
+  .para .txt, .para .notes { display: none; }
+  .para.is-hit .txt { display: block; } .para.is-hit .notes { display: flex; flex-wrap: wrap; gap: 4px; }
+  .para.is-hit .sk { display: none; }
+  .foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+  @media (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Step to source</h1><span class="tag">Sample data</span><span class="spacer"></span>
+    <button class="btn btn--ghost" id="auto" type="button" aria-pressed="false"></button></div>
+  <div class="stage">
+    <div class="pair">
+      <section class="win" aria-label="Steps of the agent">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">OFAC match review · v1.3</span></div>
+        <div class="win__body"><div id="steps"></div>
+          <p class="foot" id="status" role="status" aria-live="polite"></p></div>
+      </section>
+      <section class="win" aria-label="The written procedure">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">sanctions-procedure.pdf</span><span class="spacer"></span><span class="xs subtle">Click any line</span></div>
+        <div class="win__body" id="doc"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// The sample procedure, one entry per paragraph. Only the paragraphs in focus are shown as text; the rest stay as skeleton lines.
+const PARAS = [
+  'When the screening tool returns a possible match, open the alert before any payment is released.',
+  'Record the hit, the list it appears on, and the listed name, date of birth and ID numbers.',
+  'Review a hit only when the name similarity score is 0.85 or higher. Close lower scores as false positives.',
+  "Get the customer's passport or national ID. Compare its date of birth and document number with the listed entry.",
+  'If neither the date of birth nor any ID number matches, clear the hit. A match on either one makes it a possible valid match.',
+  'A possible valid match always goes to a sanctions analyst. If the analyst confirms it, stop the transaction and refer it to compliance.',
+  'Keep the hit, the identifiers compared and the decision on the case file.',
+];
+const THRESHOLD = { 2: 'Threshold: 0.85 or higher' };
+// Steps of the compiled sample (v1.3), renamed in plain English, with the paragraphs each one came from.
+const STEPS = [
+  { sec: 'Gather and compare', ico: 'cloud-download', name: 'Fetch the completed onboarding and its hit', src: [0, 1] },
+  { ico: 'scan-text', name: "Read the customer's passport", src: [3] },
+  { ico: 'scale', name: 'Compare date of birth and ID numbers', src: [3] },
+  { ico: 'split', name: 'Possible valid match?', src: [4] },
+  { sec: 'Valid match', ico: 'user-check', name: 'Analyst confirms the match', src: [5] },
+  { ico: 'circle-stop', name: 'Stop and refer to compliance', src: [5] },
+  { sec: 'Not a valid match', ico: 'flag', name: 'Clear the hit and record why', src: [4, 6] },
+];
+const usedBy = (p) => STEPS.flatMap((s, i) => (s.src.includes(p) ? [i] : []));
+console.assert(usedBy(4).join() === '3,6' && usedBy(2).length === 0, 'paragraph to step map');
+const $ = (id) => document.getElementById(id);
+const lines = (t, n = Math.ceil(t.length / 58)) => Array.from({ length: n }, (_, i) => `<i class="sk${i === n - 1 ? ' sk--md' : ''}"></i>`).join('');
+
+// Built once; selection only toggles classes, so the .fade-in text plays only on paragraphs that newly light up.
+$('steps').innerHTML = STEPS.map((s, i) => `${s.sec ? `<p class="sec">${s.sec}</p>` : ''}<button class="step" type="button" data-step="${i}" aria-pressed="false"><span class="n">${i + 1}</span>${icon(s.ico)}<span>${esc(s.name)}</span></button>`).join('');
+$('doc').innerHTML = PARAS.map((t, p) => `<button class="para" type="button" data-para="${p}" aria-pressed="false" aria-label="Paragraph ${p + 1}: ${esc(t)}">${lines(t)}<span class="txt fade-in">${esc(t)}</span>
+  <span class="notes fade-in">${usedBy(p).map((i) => `<span class="tag">Step ${i + 1}</span>`).join('')}${THRESHOLD[p] ? `<span class="pill pill--wait">${THRESHOLD[p]}</span>` : ''}</span></button>`).join('');
+const steps = [...document.querySelectorAll('.step')], paras = [...document.querySelectorAll('.para')];
+const list = (a) => a.map((n) => n + 1).join(a.length === 2 ? ' and ' : ', ');
+
+function select(stepIds, paraIds, say) {
+  steps.forEach((b, i) => b.setAttribute('aria-pressed', stepIds.includes(i)));
+  paras.forEach((b, p) => { const on = paraIds.includes(p); b.classList.toggle('is-hit', on); b.setAttribute('aria-pressed', on); });
+  $('status').textContent = say;
+}
+const pickStep = (i) => select([i], STEPS[i].src, `Step ${i + 1} came from paragraph${STEPS[i].src.length > 1 ? 's' : ''} ${list(STEPS[i].src)}.`);
+const pickPara = (p) => { const u = usedBy(p); select(u, [p], u.length ? `Paragraph ${p + 1} built step${u.length > 1 ? 's' : ''} ${list(u)}.` : `Paragraph ${p + 1} set a threshold, not a step.`); };
+
+// Auto play walks through the steps until the visitor clicks something.
+let timer = null, at = 3, touched = false;
+const setAuto = (on) => {
+  if (!on) touched = true;
+  clearInterval(timer); timer = on ? setInterval(() => pickStep((at = (at + 1) % STEPS.length)), 2400) : null;
+  $('auto').setAttribute('aria-pressed', on); $('auto').innerHTML = `${icon(on ? 'circle-stop' : 'play')} ${on ? 'Stop' : 'Play'}`;
+};
+$('steps').onclick = (e) => { const b = e.target.closest('[data-step]'); if (b) { setAuto(false); pickStep((at = Number(b.dataset.step))); } };
+$('doc').onclick = (e) => { const b = e.target.closest('[data-para]'); if (b) { setAuto(false); pickPara(Number(b.dataset.para)); } };
+$('auto').onclick = () => { const on = !timer; if (on) pickStep((at = 0)); setAuto(on); };
+pickStep(at); $('auto').innerHTML = `${icon('play')} Play`;
+if (!reduced) new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); if (!touched) setAuto(true); } }, { threshold: 0.3 }).observe(document.querySelector('.stage'));
+</script>
+</body>
+</html>

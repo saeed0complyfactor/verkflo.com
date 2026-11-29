@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Templates · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .3s var(--ease), color .3s var(--ease); }
+  .chip:hover { border-color: #c9ccd1; }
+  .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip .n { font: 500 10px/1 var(--mono); opacity: .7; }
+  .tp { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tcard { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(16,17,20,.04); transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+  .tcard:hover { border-color: #c9ccd1; }
+  .tcard[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .tcard b { font-size: 14px; font-weight: 500; line-height: 19px; }
+  .tcard .d { font-size: 12px; line-height: 17px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tcard .src { font: 400 11px/1 var(--mono); color: var(--ink-3); min-height: 11px; }
+  .pv .win__body { display: grid; gap: 12px; font-size: 12px; line-height: 17px; }
+  .pv h3 { font-size: 15px; line-height: 20px; }
+  .k { display: block; margin-bottom: 8px; font: 500 11px/1 var(--mono); color: var(--ink-3); }
+  .secs { display: grid; gap: 8px; }
+  .sec { display: grid; gap: 6px; }
+  .sec__h { display: flex; align-items: center; gap: 8px; }
+  .sec__h b { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dots { display: flex; flex-wrap: wrap; gap: 4px; }
+  .dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--sk); }
+  .dots i.rv { background: var(--amber); } .dots i.end { background: var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--ink-3); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; } .legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--sk); }
+  .first { display: grid; gap: 6px; padding: 10px; border-radius: 8px; background: var(--frame); }
+  .first li { display: flex; align-items: center; gap: 8px; }
+  .first li .ico { color: var(--ink-3); }
+  @media (max-width: 960px) { .tp { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .cards { grid-template-columns: minmax(0, 1fr); } .tcard .d { display: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Templates</h1><span class="tag">Sample data</span></div>
+  <div class="stage">
+    <div class="bar"><div class="row" id="chips" role="group" aria-label="Filter by category" style="flex-wrap:wrap;gap:6px"></div>
+      <span class="spacer"></span><button type="button" class="btn btn--ghost" id="replay"></button></div>
+    <div class="tp">
+      <div class="cards" id="cards"></div>
+      <section class="win pv" aria-label="Template preview">
+        <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">Preview</span></div>
+        <div class="win__body" id="pv" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// Templates from version A: name, category, description and regulatory source exactly as there.
+// Each section keeps its title, kind and step types in order; step titles are kept only for the first three main-path steps.
+const T = [
+  { name: 'OFAC match review', cat: 'Screening', src: 'OFAC FAQ 5', desc: 'Decide whether a screening hit is a valid OFAC match by comparing the kind of party, the name, the date of birth and ID numbers. A valid match stops for an analyst.',
+    first: [['fetch', 'Retrieve screening hit and customer'], ['extract', 'Read name, date of birth, nationality and ID numbers from passport'], ['compute', 'Apply FAQ 5 steps 1 to 4']],
+    secs: [['Gather and compare', 'main', 'fexdddddd'], ['Valid match', 'branch', 'rc'], ['Analyst review', 'branch', 'ccc'], ['Not a valid match', 'branch', 'adcc']] },
+  { name: 'Vendor OFAC screening', cat: 'Screening', src: '31 CFR chapter V', desc: 'Screen a vendor, compare registration numbers on any hit, and hold payments when compliance needs to look.',
+    first: [['fetch', 'Screen the vendor'], ['decide', 'Is the hit above the similarity threshold?']],
+    secs: [['Screen the vendor', 'main', 'fd'], ['Review the hit', 'branch', 'fxddxccc'], ['Release', 'branch', 'c']] },
+  { name: 'Fraud alert triage', cat: 'Fraud', src: '', desc: 'Gather the alert, the customer profile and both fraud scores, then close the alert, request information or escalate.',
+    first: [['fetch', 'Retrieve the alert and the customer profile'], ['extract', 'Read both vendor fraud scores'], ['compute', 'Classify the customer and the scores']],
+    secs: [['Gather alert context', 'main', 'fexdd'], ['Manual review', 'branch', 'fad'], ['Closure checks', 'branch', 'adddrcccc']] },
+  { name: 'KYB beneficial owners', cat: 'Onboarding', src: '31 CFR 1010.230', desc: 'Find the individuals who own 25% or more of a business customer and its control person, and request what is missing.',
+    first: [['fetch', 'Retrieve company, ownership and verification data'], ['compute', 'Check the ownership records'], ['decide', 'Is ownership known?']],
+    secs: [['Ownership data', 'main', 'fxddd'], ['Documents and control person', 'branch', 'eaaadd'], ['Look through to the individuals', 'branch', 'xxddxd'], ['Verify and approve', 'branch', 'dddc'], ['Ownership chart', 'branch', 'c'], ['Requests for information', 'branch', 'cccccccc'], ['Escalation', 'branch', 'c']] },
+  { name: 'Reg E dispute handling', cat: 'Disputes', src: '12 CFR 1005.11', desc: 'Record an electronic transfer dispute, set the Reg E deadlines, investigate the transfer records and credit or deny with a written explanation.',
+    first: [['fetch', 'Retrieve the dispute case'], ['compute', 'Check the notice and set the Reg E deadlines'], ['decide', 'Is the notice data consistent?']],
+    secs: [['Record the notice', 'main', 'fxdd'], ['Investigate', 'branch', 'adfdeadxccxdccc'], ['Untimely notice', 'branch', 'c'], ['Notice data defect', 'branch', 'c']] },
+  { name: 'Periodic review, low-risk customers', cat: 'Ongoing monitoring', src: '', desc: 'Check that a low-risk customer is due for review, still low risk and not flagged, then approve with the next review date or request updated information.',
+    first: [['fetch', 'Fetch profile, risk rating, flags and last review date'], ['compute', 'Check the review is due and the rating'], ['decide', 'Is the review due?']],
+    secs: [['Review the customer', 'main', 'fxddfxdcccc']] },
+];
+// Step-type letters: f fetch, e extract, x compute, d decide, a assess, r review, c conclude.
+const ICON = { fetch: 'cloud-download', extract: 'scan-text', compute: 'hash', decide: 'split', assess: 'search', review: 'user-check', conclude: 'flag' };
+T.forEach((t, i) => { t.i = i; t.steps = t.secs.reduce((n, s) => n + s[2].length, 0); });
+const CATS = ['All', ...new Set(T.map((t) => t.cat))];
+const MAX_SECS = 3;
+let cat = 'All', sel = 0, timer = 0;
+const shown = () => T.filter((t) => cat === 'All' || t.cat === cat);
+
+document.getElementById('chips').innerHTML = CATS.map((c) => `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="false">${esc(c)}<span class="n">${c === 'All' ? T.length : T.filter((t) => t.cat === c).length}</span></button>`).join('');
+const cardsEl = document.getElementById('cards');
+cardsEl.innerHTML = T.map((t) => `<button type="button" class="tcard" data-i="${t.i}" aria-pressed="false">
+  <span class="row"><span class="tag">${esc(t.cat)}</span><span class="spacer"></span><span class="mono xs subtle">${t.steps} steps</span></span>
+  <b>${esc(t.name)}</b><span class="d">${esc(t.desc)}</span><span class="src">${esc(t.src)}</span></button>`).join('');
+
+function filter(c) {
+  cat = c;
+  document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === c));
+  cardsEl.querySelectorAll('.tcard').forEach((el) => { el.hidden = !shown().includes(T[el.dataset.i]); });
+  if (!shown().includes(T[sel])) select(shown()[0].i);
+}
+function select(i) {
+  sel = i; const t = T[i];
+  cardsEl.querySelectorAll('.tcard').forEach((el) => el.setAttribute('aria-pressed', +el.dataset.i === i));
+  const secs = t.secs.slice(0, MAX_SECS), rest = t.secs.length - secs.length;
+  document.getElementById('pv').innerHTML = `<div class="fade-in" style="display:grid;gap:12px">
+    <div class="row" style="flex-wrap:wrap"><span class="tag">${esc(t.cat)}</span>${t.src ? `<span class="mono xs subtle">${esc(t.src)}</span>` : ''}</div>
+    <div><h3>${esc(t.name)}</h3><p class="xs muted" style="margin-top:2px">${t.steps} steps in ${t.secs.length} section${t.secs.length === 1 ? '' : 's'}</p></div>
+    <div><span class="k">Starts with</span><ol class="first">${t.first.map(([type, title]) => `<li>${icon(ICON[type])}<span>${esc(title)}</span></li>`).join('')}</ol></div>
+    <div><span class="k">Sections</span><div class="secs">${secs.map(([title, kind, types]) => `<div class="sec">
+        <div class="sec__h"><b>${esc(title)}</b><span class="pill">${kind === 'main' ? 'Main path' : 'Branch'}</span><span class="spacer"></span><span class="mono xs subtle">${types.length}</span></div>
+        <div class="dots" aria-hidden="true">${[...types].map((c) => `<i class="${c === 'r' ? 'rv' : c === 'c' ? 'end' : ''}"></i>`).join('')}</div></div>`).join('')}
+      ${rest ? `<p class="xs subtle">and ${rest} more section${rest === 1 ? '' : 's'}</p>` : ''}</div></div>
+    <div class="legend" aria-hidden="true"><span><i></i>Step</span><span><i style="background:var(--amber)"></i>Review</span><span><i style="background:var(--ink)"></i>Ends the case</span></div>
+    <div class="row" style="flex-wrap:wrap"><button type="button" class="btn" id="use">${icon('layout-template')}Use template</button><span class="xs subtle" id="used" aria-live="polite">Creates a draft procedure you can edit.</span></div>
+  </div>`;
+}
+
+// Auto-play: step through the templates until the visitor clicks.
+function stop() { clearInterval(timer); timer = 0; }
+function play() {
+  stop(); filter('All'); select(0);
+  if (!reduced) timer = setInterval(() => { const list = shown(); select(list[(list.indexOf(T[sel]) + 1) % list.length].i); }, 3200);
+}
+document.getElementById('chips').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) { stop(); filter(b.dataset.cat); } };
+cardsEl.onclick = (e) => { const b = e.target.closest('.tcard'); if (b) { stop(); select(+b.dataset.i); } };
+document.getElementById('pv').onclick = (e) => {
+  if (!e.target.closest('#use')) return;
+  stop();
+  document.getElementById('used').innerHTML = `<span class="pill pill--ok">${icon('circle-check')}Draft created</span> ${esc(T[sel].name)}, ready to edit.`;
+};
+const rp = document.getElementById('replay');
+rp.innerHTML = `${icon('refresh-cw')}Replay`;
+rp.onclick = play;
+play();
+</script>
+</body>
+</html>

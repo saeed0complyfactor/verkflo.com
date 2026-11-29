@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Earning autonomy · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .au-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+  .au-bar input[type=range] { flex: 1 1 200px; min-width: 0; accent-color: var(--ink); }
+  .au-bar output { min-width: 92px; font: 500 12px var(--mono); color: var(--ink-3); }
+  .au-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ovc { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .ovc h3 { font-size: 17px; }
+  .ovc__q { font-size: 12px; color: var(--ink-3); }
+  .ovc__big { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; }
+  .ovc__big b { font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .ovc__big small { font-size: 12px; color: var(--ink-3); }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 96px; margin-top: 18px; padding-bottom: 1px; border-bottom: 1px solid var(--line); }
+  .bars span { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; }
+  .bars i { display: block; border-radius: 2px 2px 0 0; transition: height .25s var(--ease); }
+  .bars .a { background: var(--blue); } .bars .m { background: var(--bad); }
+  .bars span:not(.is-on) .a { background: var(--sk); }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+  .key i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; }
+  .ev { display: flex; flex-direction: column; margin-top: 12px; }
+  .ev li { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .ev .v { font-size: 12px; color: var(--ink-2); }
+  .meter { grid-column: 2 / -1; position: relative; height: 6px; border-radius: 3px; background: var(--frame); }
+  .meter i { display: block; height: 100%; border-radius: 3px; background: #c4c7ce; transition: width .25s var(--ease), background .3s var(--ease); }
+  .meter.is-met i { background: var(--ok); }
+  .meter b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); left: 90%; }
+  .lv { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+  .lv li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; font-size: 13px; color: var(--ink-3); transition: background .3s var(--ease), color .3s var(--ease); }
+  .lv li .mono { font-size: 11px; }
+  .lv li.is-cur { background: var(--frame); color: var(--ink); font-weight: 500; }
+  .lv li.is-next { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ok-line); }
+  .rec { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .rec b { font-size: 15px; font-weight: 500; }
+  .rec p { font-size: 12px; line-height: 18px; color: var(--ink-2); }
+  .rec textarea { width: 100%; min-height: 54px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 18px; resize: vertical; }
+  .err { color: var(--bad); font-size: 11px; }
+  @media (max-width: 960px) { .au-cards { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Earning autonomy</h1><span class="tag">Sample data</span></div>
+  <section id="demo" aria-label="Earning autonomy demo, sample data">
+    <div class="au-bar">
+      <button type="button" class="btn" id="play"></button>
+      <label for="day" class="subtle">Figures as of</label>
+      <input type="range" id="day" min="1" max="30" value="30">
+      <output id="dayout" for="day"></output>
+    </div>
+    <div class="au-cards">
+      <article class="ovc">
+        <h3>Blind agreement</h3>
+        <p class="ovc__q">How often the reviewer's own call matches the agent's</p>
+        <p class="ovc__big"><b id="agree">-</b><small id="agree-n"></small></p>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+        <p class="key"><span><i style="background:var(--blue)"></i>Blind match</span><span><i style="background:var(--bad)"></i>Override</span><span class="subtle">OFAC match review v1.3, 30 days</span></p>
+      </article>
+      <article class="ovc">
+        <h3>Evidence for less review</h3>
+        <p class="ovc__q">Counted at the current oversight level</p>
+        <ul class="ev" id="ev"></ul>
+      </article>
+      <article class="ovc">
+        <h3>Oversight level</h3>
+        <p class="ovc__q">A lower level means more human review</p>
+        <ul class="lv" id="levels"></ul>
+        <div class="rec" id="rec" aria-live="polite"></div>
+      </article>
+    </div>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// Levels and bars as in version A: 50 blind reviews at a level, and the 95% lower bound of agreement must clear 90%, with no severity 1 override in 30 days.
+const LEVELS = [['L0', 'Shadow'], ['L1', 'Full review'], ['L2', 'Sampled'], ['L3', 'Exceptions only']];
+const MIN_RATE_SAMPLE = 10, MIN_REVIEWS = 50, BAR = 0.9, Z = 1.96, DAYS = 30;
+// Sample data: the same seeded 30 days as version A (OFAC match review v1.3 at Full review). Only the review fields are used.
+const DAY0 = Date.UTC(2026, 9, 31);
+const DATA = (() => {
+  let seed = 1331;
+  const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const r = (n) => Math.floor(rand() * n);
+  const misses = { 23: 3, 51: 4, 64: 3 }, otherOverrides = { 8: 4, 20: 4 }; // blind reviews (by count) and days with an override, and its severity
+  let blindCount = 0;
+  return Array.from({ length: DAYS }, (_, i) => {
+    const weekend = [0, 6].includes(new Date(DAY0 + i * 864e5).getUTCDay());
+    // shortcut: these draws only keep the seeded sequence identical to version A; their values are unused here.
+    r(weekend ? 7 : 13); // runs completed
+    const blind = weekend ? 1 + r(2) : 3 + r(3);
+    r(10); r(10); r(3); r(600); r(2400); r(10); if (!weekend) r(10); r(4); r(10);
+    const d = { blind, agreed: 0, sev1: 0, overrides: 0 };
+    for (let k = 0; k < blind; k++) { blindCount += 1; if (misses[blindCount]) { d.overrides += 1; d.sev1 += misses[blindCount] === 1; } else d.agreed += 1; }
+    if (otherOverrides[i]) { d.overrides += 1; d.sev1 += otherOverrides[i] === 1; }
+    r(60);
+    return d;
+  });
+})();
+const sum = (rows, f) => rows.reduce((a, d) => a + f(d), 0);
+const pct = (x) => (x === null ? '-' : `${(x * 100).toFixed(1)}%`);
+const wilson = (k, n) => { if (!n) return null; const p = k / n, z2 = Z * Z; return (p + z2 / (2 * n) - Z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / (1 + z2 / n); };
+const dayLabel = (day) => new Date(DAY0 + (day - 1) * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const $ = (id) => document.getElementById(id);
+
+let s;
+const fresh = () => ({ day: DAYS, level: 1, levelFrom: 0, playing: false, applying: false, busy: false, reason: '', err: '', done: '' });
+
+function recommendation() {
+  const atLevel = DATA.slice(s.levelFrom, s.day), n = sum(atLevel, (d) => d.blind), k = sum(atLevel, (d) => d.agreed);
+  const sev1 = sum(DATA.slice(Math.max(0, s.day - 30), s.day), (d) => d.sev1), lb = wilson(k, n), name = LEVELS[s.level][1], next = LEVELS[s.level + 1];
+  const ev = { n, k, lb, sev1 };
+  if (sev1) return { ev, state: 'investigate', label: 'Investigate', reason: `${sev1} severity 1 override in the last 30 days.` };
+  if (n < MIN_REVIEWS) return { ev, state: 'more', label: 'More reviews needed', reason: `${n} blind reviews at ${name} so far. ${MIN_REVIEWS - n} more are needed before a change is recommended.` };
+  if (next && lb >= BAR) return { ev, state: 'reduce', label: `Reduce to ${next[1]}`, next: s.level + 1,
+    reason: `Agreement ${pct(k / n)} over ${n} blind reviews. The 95% lower bound, ${pct(lb)}, clears 90%, with no severity 1 override in the last 30 days.` };
+  return { ev, state: 'keep', label: `Keep at ${name}`, reason: `Agreement ${pct(k / n)} over ${n} blind reviews, but the 95% lower bound, ${pct(lb)}, is still below 90%.` };
+}
+
+// Built once; render() only changes sizes, classes and text, so nothing replays.
+$('bars').innerHTML = DATA.map(() => '<span><i class="a"></i><i class="m"></i></span>').join('');
+$('ev').innerHTML = [['reviews', `At least ${MIN_REVIEWS} blind reviews`], ['bound', '95% lower bound of agreement clears 90%'], ['sev1', 'No severity 1 override in 30 days']]
+  .map(([id, t]) => `<li data-ev="${id}"><span class="chk"></span><span>${t}</span><span class="v mono"></span>${id === 'sev1' ? '' : `<span class="meter">${id === 'bound' ? '<b title="90%"></b>' : ''}<i></i></span>`}</li>`).join('');
+$('levels').innerHTML = LEVELS.map(([code, name]) => `<li><span class="mono">${code}</span>${name}<span class="spacer"></span><span class="pill" hidden></span></li>`).join('');
+
+function render() {
+  const rec = recommendation(), win = DATA.slice(0, s.day), n = sum(win, (d) => d.blind), k = sum(win, (d) => d.agreed);
+  $('agree').textContent = n < MIN_RATE_SAMPLE ? '-' : pct(k / n);
+  $('agree-n').textContent = `${n} blind reviews · ${sum(win, (d) => d.overrides)} overrides${n < MIN_RATE_SAMPLE ? ' · shown from 10' : ''}`;
+  [...$('bars').children].forEach((bar, i) => {
+    const d = DATA[i], on = i < s.day;
+    bar.classList.toggle('is-on', on);
+    bar.children[0].style.height = `${(on ? d.agreed : d.blind) * 20}%`;
+    bar.children[1].style.height = `${on ? (d.blind - d.agreed) * 20 : 0}%`;
+  });
+  const ev = rec.ev, row = (id, met, value, width) => {
+    const li = $('ev').querySelector(`[data-ev="${id}"]`);
+    li.querySelector('.chk').classList.toggle('is-done', met); li.querySelector('.v').textContent = value;
+    const m = li.querySelector('.meter'); if (m) { m.classList.toggle('is-met', met); m.querySelector('i').style.width = `${Math.min(1, width) * 100}%`; }
+  };
+  row('reviews', ev.n >= MIN_REVIEWS, `${ev.n} of ${MIN_REVIEWS}`, ev.n / MIN_REVIEWS);
+  row('bound', ev.lb !== null && ev.lb >= BAR, pct(ev.lb), ev.lb || 0);
+  row('sev1', !ev.sev1, String(ev.sev1));
+  [...$('levels').children].forEach((li, i) => {
+    const pill = li.querySelector('.pill'), cur = i === s.level, next = i === rec.next;
+    li.classList.toggle('is-cur', cur); li.classList.toggle('is-next', next);
+    pill.hidden = !cur && !next; pill.className = `pill${next ? ' pill--ok' : ''}`; pill.textContent = cur ? 'Current' : 'Recommended';
+  });
+  const recEl = $('rec'), html = `<b>${esc(rec.label)}</b><p>${esc(s.done || rec.reason)}</p>` + (s.applying
+    ? `<label class="lbl xs subtle" for="why">Reason for the change, logged with it</label><textarea id="why" aria-invalid="${!!s.err}"${s.err ? ' aria-describedby="why-err"' : ''}></textarea>${s.err ? `<span class="err" id="why-err">${s.err}</span>` : ''}
+      <div class="row"><button type="button" class="btn" id="confirm"${s.busy ? ' disabled aria-busy="true"' : ''}>${s.busy ? icon('loader-circle', 'spin') : ''}Confirm change</button><button type="button" class="btn btn--ghost" id="cancel">Cancel</button></div>`
+    : rec.state === 'reduce' && !s.playing ? '<div class="row"><button type="button" class="btn" id="apply">Apply to v1.3</button></div>' : '');
+  if (recEl.dataset.html !== html) {
+    recEl.innerHTML = html; recEl.dataset.html = html;
+    const ta = $('why'); if (ta) ta.value = s.reason;
+  }
+  const slider = $('day');
+  slider.value = s.day; slider.disabled = s.playing || s.applying || s.level !== 1;
+  slider.setAttribute('aria-valuetext', `${dayLabel(s.day)}, day ${s.day} of ${DAYS}`);
+  $('dayout').textContent = `${dayLabel(s.day)} · day ${s.day}`;
+  $('play').disabled = s.playing;
+}
+
+let playId = 0;
+async function replay() {
+  const id = ++playId;
+  s = { ...fresh(), day: 1, playing: !reduced }; render();
+  if (reduced) { s.day = DAYS; return render(); }
+  for (let d = 2; d <= DAYS; d++) { await wait(160); if (id !== playId) return; s.day = d; render(); }
+  s.playing = false; render();
+}
+
+$('play').innerHTML = `${icon('play')} Replay 30 days`;
+$('play').onclick = replay;
+$('day').addEventListener('input', (e) => { s.day = Number(e.target.value); s.done = ''; render(); });
+$('rec').addEventListener('input', (e) => { if (e.target.id === 'why') s.reason = e.target.value; });
+$('rec').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'apply') { s.applying = true; s.reason = recommendation().reason; s.err = ''; render(); $('why').focus(); }
+  if (b.id === 'cancel') { s.applying = false; s.err = ''; render(); $('rec').querySelector('#apply')?.focus(); }
+  if (b.id === 'confirm') {
+    if (!s.reason.trim()) { s.err = 'Give a reason. It is logged with the change.'; render(); $('why').focus(); return; }
+    s.err = ''; s.busy = true; render(); await wait(700);
+    s.busy = false; s.applying = false; s.level += 1; s.levelFrom = s.day;
+    s.done = `Changed to ${LEVELS[s.level][1]} and logged to the audit trail. Evidence now builds up again at this level.`;
+    render(); $('play').focus();
+  }
+});
+
+s = fresh(); render();
+// Play the 30 days the first time the demo is on screen.
+const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); if (!reduced && s.level === 1 && !s.applying) replay(); } }, { threshold: 0.3 });
+io.observe($('demo'));
+</script>
+</body>
+</html>

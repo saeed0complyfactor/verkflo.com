@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Compile questions · Verkflo mix</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+  .win__bar .pill { margin-left: auto; }
+  .win__bar .btn { height: 22px; padding: 0 8px; font-size: 11px; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .q { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); text-align: left; font-size: 12px; line-height: 16px; cursor: pointer; transition: border-color .3s var(--ease), background .3s var(--ease); }
+  .q:hover { background: var(--bg); }
+  .q[aria-pressed="true"] { border-color: var(--ink); }
+  .q .row { gap: 6px; }
+  .q .sk { width: 70%; }
+  .doc { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 8px; background: var(--frame); }
+  .doc .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .doc mark { display: block; padding: 6px 8px; margin: 2px 0; border-radius: 6px; background: var(--wait-bg); color: var(--ink); font-size: 12px; line-height: 18px; }
+  .detail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .detail h2 { font-size: 16px; line-height: 22px; }
+  .rec { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .rec .eyebrow { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .rec b { font-weight: 500; font-size: 13px; line-height: 18px; }
+  .rec p { font-size: 12px; line-height: 17px; color: var(--ink-2); }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .opts .btn { height: auto; min-height: 28px; padding: 5px 10px; font-size: 12px; line-height: 16px; text-align: left; white-space: normal; }
+  .step { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px dashed #c9ccd1; border-radius: 8px; }
+  .step.is-set { border-style: solid; border-color: var(--ok-line); }
+  .step .row { font-size: 12px; }
+  .step .ans { font-size: 12px; line-height: 17px; }
+  .btn.is-hint { box-shadow: 0 0 0 3px var(--sk); }
+  #status { min-height: 16px; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .win__bar .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list { flex-direction: row; overflow-x: auto; padding-bottom: 2px; }
+    .q { flex: 0 0 170px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Compile questions</h1><span class="tag">Sample data</span></div>
+  <div class="stage">
+    <div class="win">
+      <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">OFAC match review · draft</span>
+        <span class="pill" id="ready"></span><button class="btn btn--ghost" id="replay" type="button">Replay</button></div>
+      <div class="win__body grid">
+        <div class="list" id="list" aria-label="Questions from the compiler"></div>
+        <section class="detail" id="detail" aria-live="polite"></section>
+      </div>
+    </div>
+    <p class="xs subtle" id="status" role="status" style="margin-top:10px"></p>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// Questions the compiler asks about the sample procedure (same set as version A, shortened). Steps are numbered in v1.3 order.
+const quote = (ref) => VK.source.find(([r]) => r === ref)[1];
+const QUESTIONS = () => [
+  { step: 'Step 4 · Decide if the hit is a valid match', ico: 'split', blocking: true, src: 'p1:557-738',
+    text: 'What counts as a match on an identification number?',
+    rec: 'The full number matches once spaces and dashes are removed, on the same kind of document',
+    why: 'Catches the same number written with different spacing, without counting a partial number.',
+    others: ['The full number matches exactly as written', 'Any six or more characters in a row match'] },
+  { step: 'Step 2 · Read the passport', ico: 'scan-text', blocking: true, src: 'p1:344-556',
+    text: 'Can an expired passport or national ID be used for the comparison?',
+    rec: 'Yes, for comparing identifiers only, and note on the case file that it has expired',
+    why: 'The date of birth and number on an expired document can still rule a match in or out.',
+    others: ['No, ask the customer for a current document first', 'Only if it expired in the last 12 months'] },
+  { step: 'Step 6 · Stop and refer to compliance', ico: 'flag', blocking: true, src: 'p1:739-899',
+    text: 'Who is the compliance officer the case is referred to?',
+    rec: 'The sanctions compliance queue, worked by the compliance team',
+    why: 'A queue keeps the referral owned when one person is away.',
+    others: ['The analyst who confirmed the match'] },
+  { step: 'Name score limit', ico: 'gauge', blocking: false, src: 'p1:225-343',
+    text: 'Is a hit with a name score of exactly 0.85 reviewed?',
+    rec: null, why: 'The document says 0.85 or higher, so the limit itself counts.',
+    others: ['0.85 or higher: the limit counts', 'More than 0.85: the limit does not count'] },
+].map((q) => ({ ...q, answer: null }));
+
+let qs, sel, fresh, timers = [];
+const blockingLeft = () => qs.filter((q) => q.blocking && !q.answer).length;
+
+function renderList() {
+  document.getElementById('list').innerHTML = qs.map((q, i) => `<button class="q" type="button" data-i="${i}" aria-pressed="${i === sel}">
+    <span class="row">${q.answer ? `<span class="pill pill--ok">${icon('circle-check')}Answered</span>` : q.blocking ? '<span class="pill pill--bad">Blocks publish</span>' : '<span class="pill">Advisory</span>'}</span>
+    <span>${esc(q.text)}</span><span class="sk"></span></button>`).join('');
+}
+
+function renderDetail() {
+  const q = qs[sel], s = quote(q.src);
+  document.getElementById('detail').innerHTML = `
+    <span class="eyebrow">Question ${sel + 1} of ${qs.length}</span>
+    <h2 id="qtitle" tabindex="-1">${esc(q.text)}</h2>
+    <div class="doc"><span class="eyebrow">${icon('file-text')}From the procedure</span><span class="sk sk--lg"></span><mark>${esc(s)}</mark><span class="sk sk--md"></span></div>
+    ${q.answer ? '' : `${q.rec ? `<div class="rec"><span class="eyebrow">${icon('sparkles')}Recommended</span><b>${esc(q.rec)}</b><p>${esc(q.why)}</p>
+        <div class="row"><button class="btn" type="button" data-ans="rec">Accept</button></div></div>` : `<p class="xs muted">${esc(q.why)}</p>`}
+      <div class="opts" role="group" aria-label="${q.rec ? 'Other answers' : 'Answers'}">${q.others.map((o, i) => `<button class="btn btn--ghost" type="button" data-ans="${i}">${esc(o)}</button>`).join('')}</div>`}
+    <div class="step${q.answer ? ' is-set' : ''}">
+      <span class="row">${icon(q.ico)}<b style="font-weight:500">${esc(q.step)}</b><span class="spacer"></span>
+        ${q.answer ? `<span class="pill pill--ok${fresh ? ' fade-in' : ''}">${q.blocking ? 'Judgement call' : 'Updated'}</span>` : '<span class="pill pill--wait">Open question</span>'}</span>
+      ${q.answer ? `<span class="ans${fresh ? ' fade-in' : ''}">${esc(q.answer)}</span>${q.blocking ? `<span class="xs subtle${fresh ? ' fade-in' : ''}">Recorded on the step by M. Ortiz. Runs on it are sampled more heavily in review.</span>` : ''}`
+        : '<span class="sk sk--md"></span><span class="sk sk--sm"></span>'}
+    </div>`;
+  fresh = false;
+}
+
+function renderReady() {
+  const n = blockingLeft(), el = document.getElementById('ready');
+  el.className = `pill ${n ? 'pill--wait' : 'pill--ok'}`;
+  el.textContent = n ? `${n} block publishing` : 'Ready to publish';
+}
+
+function pick(i) { sel = i; renderList(); renderDetail(); }
+
+function answer(q, a) {
+  q.answer = a; fresh = !reduced;
+  const n = blockingLeft();
+  document.getElementById('status').textContent = n ? `Answer saved. ${n} blocking ${n === 1 ? 'question' : 'questions'} left.` : 'Answer saved. Nothing blocks publishing.';
+  renderList(); renderDetail(); renderReady();
+}
+
+function stopAuto() { timers.forEach(clearTimeout); timers = []; document.querySelectorAll('.btn.is-hint').forEach((b) => b.classList.remove('is-hint')); }
+
+function reset(play) {
+  stopAuto();
+  qs = QUESTIONS(); sel = 0; fresh = false;
+  document.getElementById('status').textContent = '';
+  renderList(); renderDetail(); renderReady();
+  if (!play) return;
+  // Auto-play: answer the first question with the recommendation, then leave the rest to the visitor.
+  if (reduced) { answer(qs[0], qs[0].rec); return; }
+  timers.push(setTimeout(() => document.querySelector('[data-ans="rec"]')?.classList.add('is-hint'), 1400));
+  timers.push(setTimeout(() => { answer(qs[0], qs[0].rec); }, 2600));
+  timers.push(setTimeout(() => { pick(1); document.getElementById('status').textContent = 'Your turn: pick an answer for the next question.'; }, 4600));
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'replay') { reset(true); return; }
+  stopAuto();
+  if (b.dataset.i) { pick(Number(b.dataset.i)); document.querySelector(`[data-i="${b.dataset.i}"]`).focus(); }
+  else if (b.dataset.ans) {
+    const q = qs[sel];
+    answer(q, b.dataset.ans === 'rec' ? q.rec : q.others[b.dataset.ans]);
+    document.getElementById('qtitle').focus();
+  }
+});
+reset(true);
+</script>
+</body>
+</html>

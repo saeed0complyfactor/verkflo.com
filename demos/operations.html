@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Operations · Verkflo mix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mix.css">
+<style>
+  .ctrl { flex-wrap: wrap; margin-bottom: 12px; }
+  .ctrl .btn { height: 28px; font-size: 12px; }
+  .status { flex: 1 1 220px; min-width: 0; font-size: 12px; color: var(--ink-2); min-height: 16px; }
+  .ops { display: flex; flex-direction: column; gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .tile { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; transition: border-color .3s var(--ease), background .3s var(--ease); }
+  .tile span { font-size: 11px; color: var(--ink-3); }
+  .tile b { font: 500 20px/26px var(--mono); letter-spacing: -.01em; transition: color .3s var(--ease); }
+  .tile.is-alarm { border-color: var(--bad-line); background: linear-gradient(var(--bad-bg), var(--surface) 70%); }
+  .tile.is-alarm b { color: var(--bad); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: start; }
+  .pane { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .pane__head { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; }
+  .pane__head .btn { height: 22px; padding: 0 8px; font-size: 11px; margin-left: auto; }
+  .crow { display: grid; grid-template-columns: minmax(0, 1fr) 40px 58px 74px; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 12px; }
+  .crow--h { padding-top: 6px; padding-bottom: 6px; font-size: 11px; color: var(--ink-3); background: var(--bg); }
+  .crow--h span:not(:first-child), .crow .n { text-align: right; justify-self: end; }
+  button.crow { cursor: pointer; transition: background .3s var(--ease), box-shadow .3s var(--ease); }
+  button.crow:hover { background: var(--bg); }
+  button.crow[aria-pressed="true"] { background: var(--frame); box-shadow: inset 2px 0 0 var(--ink); }
+  button.crow:focus-visible { outline-offset: -2px; }
+  .crow .who { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .crow .who b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .who .sk { width: 70%; height: 5px; }
+  .n { font: 500 12px/1 var(--mono); }
+  .n.is-zero { color: var(--ink-3); font-weight: 400; }
+  .n.pill { font-family: var(--mono); height: 18px; padding: 0 7px; }
+  .urow { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; }
+  .urow .what { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .urow .what b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .urow .what span { font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .urow .what .un { color: var(--wait); }
+  .urow .due { font: 500 11px/1 var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .urow .due.pill { font-family: var(--mono); }
+  .empty { padding: 16px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-3); }
+  .flash { animation: flash 1.4s var(--ease) both; } @keyframes flash { from { background: var(--bad-bg); } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .status { flex-basis: 100%; order: 9; }
+  }
+  @media (max-width: 420px) { .crow { grid-template-columns: minmax(0, 1fr) 32px 52px 66px; gap: 6px; padding: 8px 10px; } .win__body.ops { padding: 12px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head"><h1>Operations</h1><span class="tag">Sample data</span></div>
+  <div class="stage" id="demo">
+    <div class="row ctrl">
+      <span class="pill" id="clock"></span>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <button type="button" class="btn btn--ghost" id="tick"></button>
+      <button type="button" class="btn btn--ghost" id="replay"></button>
+    </div>
+    <div class="win">
+      <div class="win__bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">All clients</span></div>
+      <div class="win__body ops">
+        <div class="tiles" id="tiles"></div>
+        <div class="cols">
+          <section class="pane" aria-labelledby="cl-title">
+            <div class="pane__head"><span class="eyebrow" id="cl-title">Client workspaces</span></div>
+            <div class="crow crow--h" aria-hidden="true"><span>Client</span><span>Open</span><span>Overdue</span><span>Unassigned</span></div>
+            <div id="clients"></div>
+          </section>
+          <section class="pane" aria-labelledby="ur-title">
+            <div class="pane__head"><span class="eyebrow" id="ur-title">Most urgent</span><button type="button" class="btn btn--ghost" id="all" hidden>Show all clients</button></div>
+            <div id="urgent"></div>
+            <p class="empty" id="empty" hidden>No open cases in this client.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="proto.js"></script>
+<script>
+// Sample data. Due times are minutes from 09:00 on the demo clock.
+const WS = { acme: 'Acme Compliance', northwind: 'Northwind Payments', harbor: 'Harbor Credit Union', larkspur: 'Larkspur Lending', fenwick: 'Fenwick Remit' };
+const CASES = [
+  ['acme', 'OFAC match review', 192, null], ['acme', 'Fraud alert triage', -35, 'J. Park'], ['acme', 'KYB beneficial owners', 300, null], ['acme', 'Periodic review', 620, 'M. Ortiz'],
+  ['northwind', 'Dispute handling', 50, null], ['northwind', 'Dispute handling', 1300, 'A. Novak'], ['northwind', 'Fraud alert triage', 900, null],
+  ['harbor', 'OFAC match review', 140, 'M. Ortiz'], ['harbor', 'Periodic review', 1500, null],
+  ['larkspur', 'KYB beneficial owners', 260, 'A. Novak'], ['larkspur', 'Vendor sanctions screening', 400, null],
+  ['fenwick', 'Vendor sanctions screening', 80, 'A. Novak'], ['fenwick', 'OFAC match review', -95, null],
+].map(([ws, proc, due, who], i) => ({ id: i, ws, proc, due, who })).sort((a, b) => a.due - b.due);
+const BY_ID = new Map(CASES.map((c) => [String(c.id), c]));
+const AUTO_HOURS = 3, SHOW = 5;
+const $ = (id) => document.getElementById(id);
+let s = { mins: 0, ws: '' }, timer = 0;
+
+const hm = (m) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`);
+const late = (c) => c.due < s.mins;
+const clock = () => { const m = 9 * 60 + s.mins; return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
+
+// Build every row once; updates only change text and classes, so nothing re-animates.
+$('tick').innerHTML = `${icon('clock')} An hour later`;
+$('replay').innerHTML = `${icon('refresh-cw')} Replay`;
+$('tiles').innerHTML = [['ws', 'Workspaces'], ['open', 'Open cases'], ['over', 'Overdue'], ['un', 'Unassigned']]
+  .map(([k, l]) => `<div class="tile" data-tile="${k}"><span>${l}</span><b class="mono"></b></div>`).join('');
+$('clients').innerHTML = Object.entries(WS).map(([id, name]) => `<button type="button" class="crow" data-ws="${id}" aria-pressed="false">
+  <span class="who"><b>${esc(name)}</b><i class="sk"></i></span><span class="n" data-k="open"></span><span class="n" data-k="over"></span><span class="n" data-k="un"></span></button>`).join('');
+$('urgent').innerHTML = CASES.map((c) => `<div class="urow" data-case="${c.id}"><span class="what"><b>${esc(c.proc)}</b>
+  <span>${esc(WS[c.ws])} · ${c.who ? esc(c.who) : '<span class="un">Unassigned</span>'}</span></span><span class="due"></span></div>`).join('');
+
+function update() {
+  const t = s.mins, cnt = (list, f) => list.filter(f).length;
+  $('clock').innerHTML = `${icon('clock')} <span class="mono">${clock()}</span>`;
+  const tile = (k, n, alarm) => { const el = document.querySelector(`[data-tile="${k}"]`); el.querySelector('b').textContent = n; el.classList.toggle('is-alarm', !!alarm); };
+  const over = cnt(CASES, late);
+  tile('ws', Object.keys(WS).length); tile('open', CASES.length); tile('over', over, over > 0); tile('un', cnt(CASES, (c) => !c.who));
+  for (const b of $('clients').children) {
+    const mine = CASES.filter((c) => c.ws === b.dataset.ws), o = cnt(mine, late), u = cnt(mine, (c) => !c.who);
+    const set = (k, n, bad) => { const el = b.querySelector(`[data-k="${k}"]`); el.textContent = n; el.className = `n${n ? '' : ' is-zero'}${bad && n ? ' pill pill--bad' : ''}`; };
+    // A count turns red when it needs action: overdue work, and unassigned work while that client has overdue work.
+    set('open', mine.length); set('over', o, true); set('un', u, o > 0);
+    b.setAttribute('aria-pressed', String(s.ws === b.dataset.ws));
+    b.setAttribute('aria-label', `${WS[b.dataset.ws]}: ${mine.length} open, ${o} overdue, ${u} unassigned. ${s.ws === b.dataset.ws ? 'Showing only its cases' : 'Show only its cases'}`);
+  }
+  const shown = new Set(CASES.filter((c) => !s.ws || c.ws === s.ws).slice(0, SHOW).map((c) => c.id));
+  for (const r of $('urgent').children) {
+    const c = BY_ID.get(r.dataset.case), due = r.querySelector('.due'), l = late(c);
+    r.hidden = !shown.has(c.id);
+    due.textContent = l ? `${hm(t - c.due)} late` : `in ${hm(c.due - t)}`;
+    due.className = `due${l ? ' pill pill--bad' : ''}`;
+  }
+  $('ur-title').textContent = s.ws ? `Most urgent in ${WS[s.ws]}` : 'Most urgent';
+  $('all').hidden = !s.ws; $('empty').hidden = shown.size > 0;
+}
+
+function advance() {
+  const before = new Set(CASES.filter(late).map((c) => c.id));
+  s.mins += 60; update();
+  const fresh = CASES.filter((c) => late(c) && !before.has(c.id));
+  for (const c of fresh) { const r = document.querySelector(`[data-case="${c.id}"]`); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
+  say(fresh.length ? `${clock()}. Now overdue: ${fresh.map((c) => `${c.proc} at ${WS[c.ws]}`).join(', ')}.` : `${clock()}. Nothing new is overdue.`);
+}
+const say = (text) => { $('status').textContent = text; };
+const stop = () => { clearTimeout(timer); timer = 0; };
+function play(left = AUTO_HOURS) { stop(); if (left) timer = setTimeout(() => { advance(); play(left - 1); }, 1800); }
+function replay(auto = true) { stop(); s = { mins: 0, ws: '' }; say('09:00. Two cases are already overdue.'); update(); if (auto && !reduced) play(); }
+
+$('tick').onclick = () => { stop(); advance(); };
+$('replay').onclick = () => replay();
+$('all').onclick = () => { s.ws = ''; update(); say('Showing cases in every client.'); };
+$('clients').onclick = (e) => {
+  const b = e.target.closest('[data-ws]'); if (!b) return;
+  s.ws = s.ws === b.dataset.ws ? '' : b.dataset.ws; update();
+  say(s.ws ? `Showing cases in ${WS[s.ws]}.` : 'Showing cases in every client.');
+};
+
+if (reduced) { replay(false); s.mins = AUTO_HOURS * 60; update(); say(`${clock()}. ${CASES.filter(late).length} cases are overdue.`); }
+else {
+  replay(false);
+  // Start the clock only once the demo is on screen, like the site's own visuals.
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.3 });
+  io.observe($('demo'));
+}
+</script>
+</body>
+</html>
