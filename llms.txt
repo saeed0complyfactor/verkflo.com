@@ -45,6 +45,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [KYB vs KYC: differences and how banks run both](https://verkflo.com/blog/kyb-vs-kyc/): KYB vs KYC for banks and fintechs: what each check covers under US rules, where they overlap on beneficial owners, and how a team runs KYC and KYB together.
 - [AML transaction monitoring: how banks run it](https://verkflo.com/blog/transaction-monitoring/): Transaction monitoring for banks and fintechs: what US rules require, manual and automated systems, red flags, and how a team works an alert to a SAR decision.
 - [Digital onboarding in banking: how banks run it](https://verkflo.com/blog/digital-onboarding/): Digital onboarding for banks and fintechs: what US rules, FATF and the EBA expect when customers open accounts remotely, and how a team runs the process.
 - [Compliance AI agents: how banks run and audit them](https://verkflo.com/blog/compliance-ai-agent/): What a compliance AI agent is, what work it can run, what US guidance and the EU AI Act expect, and how a bank team assigns, reviews and audits it.
