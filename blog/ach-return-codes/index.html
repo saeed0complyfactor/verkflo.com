@@ -105,7 +105,7 @@
 <h2 id="how-a-bank-or-fintech-team-works-a-return">How a bank or fintech team works a return</h2>
 <ol>
 <li>Read the code first. Sort returns into funds (R01, R09), account data (R02, R03, R04, R13, R20), unauthorized (R05, R07, R10, R11, R29) and other, because each group has a different next step.</li>
-<li>Match the return to the original entry. For Treasury-disbursed payments, Treasury dishonors a return unless four fields match the original: trace number, effective entry date, amount and individual ID number. Use the same four fields to match a return to the entry you sent.</li>
+<li>Match the return to the original entry. For Treasury-disbursed payments, Treasury dishonors a return unless four fields match the original: trace number, effective entry date, amount and individual ID number. Use the same four fields to match a return to the entry you sent, so it reopens the right item in your <a href="/blog/payment-reconciliation/">payment reconciliation</a>.</li>
 <li>Decide what happens next. Correct data after an R03 or C01, resubmit only where the rules allow it, and do not reinitiate an entry returned as unauthorized, apart from correcting the error behind an R11 where the rules allow. Send R10 and R29 returns to the <a href="/use-cases/fraud-alert-triage/">fraud alert queue</a>, and R16 returns tied to OFAC to whoever handles <a href="/blog/sanctions-screening/">sanctions screening hits</a>.</li>
 <li>Tell the customer and update their record. A closed account needs new payment details before the next cycle; a frozen account needs a compliance decision first.</li>
 <li>Track rates by originator, a routine part of <a href="/banking-operations-automation/">banking operations</a>. The FFIEC says an ODFI "should monitor and research frequently the returns, particularly unauthorized returns," so report unauthorized and administrative rates per originator against the levels above.</li>
@@ -143,6 +143,10 @@
     <section class="post-related wrap" aria-labelledby="related-title">
       <div class="post-related__head"><div><h2 id="related-title">Read related articles</h2><p>More guides and regulation notes for compliance and operations teams.</p></div><a href="/blog/">View all</a></div>
       <ul class="uc-grid">
+        <li><a class="uc-card uc-card--img" href="/blog/payment-reconciliation/"><img class="blog-img" src="/assets/blog/payment-reconciliation-panel.png" width="1200" height="630" alt="A reconciliation card comparing the ledger with the operator file: batch totals and item count agree, one holdover is an open item that needs review" loading="lazy" decoding="async">
+          <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
+          <span class="uc-card__body"><span class="uc-card__title">Payment reconciliation: how banks run the process</span><span class="uc-card__desc">What payment reconciliation compares on each payment rail, how a bank operations team runs it every day, what the report should show and which controls examiners test.</span><span class="uc-card__desc">Read more</span></span>
+        </a></li>
         <li><a class="uc-card uc-card--img" href="/blog/kyb-vs-kyc/"><img class="blog-img" src="/assets/blog/kyb-vs-kyc-stacked.png" width="1200" height="630" alt="A card comparing KYC and KYB: who the customer is, what gets verified and which people are checked" loading="lazy" decoding="async">
           <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
           <span class="uc-card__body"><span class="uc-card__title">KYB vs KYC: differences and how banks run both</span><span class="uc-card__desc">KYC checks a person, KYB checks a business and the people behind it. This guide sets out what US rules require for each, where the two overlap and how a team runs them as one process.</span><span class="uc-card__desc">Read more</span></span>
@@ -150,10 +154,6 @@
         <li><a class="uc-card uc-card--img" href="/blog/transaction-monitoring/"><img class="blog-img" src="/assets/blog/transaction-monitoring-split.png" width="1200" height="630" alt="Monitoring alert checklist: compare with expected activity, review due diligence and past alerts, escalate, record the SAR decision, then file or close" loading="lazy" decoding="async">
           <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
           <span class="uc-card__body"><span class="uc-card__title">AML transaction monitoring: how banks run it</span><span class="uc-card__desc">What US rules require from transaction monitoring, how manual and automated systems find unusual activity, and how a bank team works each alert through to a SAR decision.</span><span class="uc-card__desc">Read more</span></span>
-        </a></li>
-        <li><a class="uc-card uc-card--img" href="/blog/digital-onboarding/"><img class="blog-img" src="/assets/blog/digital-onboarding-split.png" width="1200" height="630" alt="Four connected steps of a remote account opening: show the ID notice online, check the ID photo and liveness, send unclear captures to review, hold activity until due diligence is done" loading="lazy" decoding="async">
-          <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
-          <span class="uc-card__body"><span class="uc-card__title">Digital onboarding in banking: how banks run it</span><span class="uc-card__desc">What the rules say about opening accounts for customers who never visit a branch, where remote onboarding goes wrong, and an eight-step procedure for running the channel.</span><span class="uc-card__desc">Read more</span></span>
         </a></li>
       </ul>
     </section>
