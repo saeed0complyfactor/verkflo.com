@@ -45,6 +45,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [KYC screening: what banks screen and when](https://verkflo.com/blog/kyc-screening/): KYC screening for US banks and fintechs: which checks US rules and guidance expect, who to screen, when to rescreen, and how a team clears each hit.
 - [ACH positive pay: how banks run the daily review](https://verkflo.com/blog/ach-positive-pay/): ACH positive pay for business accounts: how debits are matched to approved Company IDs, R29 returns, debit blocks vs filters, and the daily bank review.
 - [What is KYB? Know your business in banking](https://verkflo.com/blog/what-is-kyb/): KYB (know your business) is how a bank checks a business customer: the company, its owners and controller, the KYB data it collects, and how a team runs it.
 - [Payment reconciliation: how banks run the process](https://verkflo.com/blog/payment-reconciliation/): Payment reconciliation for banks and fintechs: what it compares on each rail, how it ties to settlement, the daily steps, the report and what examiners test.
