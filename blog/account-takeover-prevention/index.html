@@ -104,7 +104,7 @@
 
 <h2 id="ai-in-account-takeover-prevention">AI in account takeover prevention</h2>
 <p>Treasury's March 2024 report on <a href="https://home.treasury.gov/system/files/136/Managing-Artificial-Intelligence-Specific-Cybersecurity-Risks-In-The-Financial-Services-Sector.pdf">AI-specific cybersecurity risks in financial services</a> says, from its interviews, that AI fraud detection tools "have been used by a wide range of financial institutions as part of risk management strategies for more than a decade". It also notes a data limit and a threat: firms reportedly share little fraud data, which restricts what models can learn, and institutions see AI impersonation of a customer's voice, video or behavior as "a chief concern". That matters because voice recognition and video chat are among the FFIEC's reset controls.</p>
-<p>AI-based account takeover prevention builds on two control types in the FFIEC appendix: behavioral biometrics, which can use "finger swipes, taps, keystrokes, and mouse usage", and anomaly monitoring that watches transaction velocity and "increases in login or account lockout activity." A model that scores these inputs and holds payments should come under the bank's model risk management; our note on <a href="/blog/sr-11-7-sr-26-2/">SR 26-2</a> covers the current model risk guidance.</p>
+<p>AI-based account takeover prevention builds on two control types in the FFIEC appendix: behavioral biometrics, which can use "finger swipes, taps, keystrokes, and mouse usage", and anomaly monitoring that watches transaction velocity and "increases in login or account lockout activity." A model that scores these inputs and holds payments should come under the bank's model risk management; our note on <a href="/blog/sr-11-7-sr-26-2/">SR 26-2</a> covers the current model risk guidance. For fraud models across onboarding and payments, see <a href="/blog/ai-fraud-detection/">AI for fraud detection</a>.</p>
 
 <h2 id="how-a-bank-team-runs-account-takeover-prevention-step-by-step">How a bank team runs account takeover prevention, step by step</h2>
 <ol>
@@ -155,6 +155,10 @@
     <section class="post-related wrap" aria-labelledby="related-title">
       <div class="post-related__head"><div><h2 id="related-title">Read related articles</h2><p>More guides and regulation notes for compliance and operations teams.</p></div><a href="/blog/">View all</a></div>
       <ul class="uc-grid">
+        <li><a class="uc-card uc-card--img" href="/blog/ai-fraud-detection/"><img class="blog-img" src="/assets/blog/ai-fraud-detection-stacked.png" width="1200" height="630" alt="Fraud alert flow: score the payment, hold above the threshold, analyst reviews the context, release or confirm fraud" loading="lazy" decoding="async">
+          <span class="uc-card__top"><span>Guides</span><span>9 min read</span></span>
+          <span class="uc-card__body"><span class="uc-card__title">AI for fraud detection: how banks run it</span><span class="uc-card__desc">Where banks use machine learning to catch fraud, what public sources say about results and limits, how deepfakes change the work, and the steps a fraud team follows.</span><span class="uc-card__desc">Read more</span></span>
+        </a></li>
         <li><a class="uc-card uc-card--img" href="/blog/kyc-screening/"><img class="blog-img" src="/assets/blog/kyc-screening-split.png" width="1200" height="630" alt="KYC screening checklist: screen owners and signers, find which list it hit, compare every identifier, record the decision, rescreen on list changes" loading="lazy" decoding="async">
           <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
           <span class="uc-card__body"><span class="uc-card__title">KYC screening: what banks screen and when</span><span class="uc-card__desc">Which checks US rules and guidance expect at onboarding, which are a risk-based choice, and how an ops team screens, clears and records each customer.</span><span class="uc-card__desc">Read more</span></span>
@@ -162,10 +166,6 @@
         <li><a class="uc-card uc-card--img" href="/blog/ach-positive-pay/"><img class="blog-img" src="/assets/blog/ach-positive-pay-split.png" width="1200" height="630" alt="Four connected steps: a debit arrives from an originator, it is matched against Company ID and amount rules, the customer decides by the cutoff, then the bank pays it or returns it as R29" loading="lazy" decoding="async">
           <span class="uc-card__top"><span>Guides</span><span>8 min read</span></span>
           <span class="uc-card__body"><span class="uc-card__title">ACH positive pay: how banks run the daily review</span><span class="uc-card__desc">How ACH positive pay matches incoming debits to the originators a business has approved, how it differs from debit blocks and check positive pay, and the review a bank runs before the return window closes.</span><span class="uc-card__desc">Read more</span></span>
-        </a></li>
-        <li><a class="uc-card uc-card--img" href="/blog/what-is-kyb/"><img class="blog-img" src="/assets/blog/what-is-kyb-panel.png" width="1200" height="630" alt="A KYB review checklist: confirm the company exists, map owners and the controller, verify each owner, screen the company and owners" loading="lazy" decoding="async">
-          <span class="uc-card__top"><span>Guides</span><span>9 min read</span></span>
-          <span class="uc-card__body"><span class="uc-card__title">What is KYB? Know your business in banking</span><span class="uc-card__desc">Know your business (KYB) is the set of checks a bank runs on a business customer and the people behind it. This guide covers what US and EU rules ask for, the data involved, where it comes from and how a team works a file.</span><span class="uc-card__desc">Read more</span></span>
         </a></li>
       </ul>
     </section>

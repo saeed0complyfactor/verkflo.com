@@ -45,6 +45,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [AI for fraud detection: how banks run it](https://verkflo.com/blog/ai-fraud-detection/): AI for fraud detection in banking: where machine learning scores logins, accounts and payments, what Treasury and FinCEN report, and how a fraud team runs it.
 - [KYC screening: what banks screen and when](https://verkflo.com/blog/kyc-screening/): KYC screening for US banks and fintechs: which checks US rules and guidance expect, who to screen, when to rescreen, and how a team clears each hit.
 - [ACH positive pay: how banks run the daily review](https://verkflo.com/blog/ach-positive-pay/): ACH positive pay for business accounts: how debits are matched to approved Company IDs, R29 returns, debit blocks vs filters, and the daily bank review.
 - [What is KYB? Know your business in banking](https://verkflo.com/blog/what-is-kyb/): KYB (know your business) is how a bank checks a business customer: the company, its owners and controller, the KYB data it collects, and how a team runs it.
