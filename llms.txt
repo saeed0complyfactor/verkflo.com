@@ -45,6 +45,10 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [AML compliance program: how US banks run it](https://verkflo.com/blog/aml-compliance-program/): AML compliance for US banks and fintechs: the program pillars, the risk assessment, a yearly run of the program, what examiners test and the 2026 proposal.
+- [AML investigations: how banks run them](https://verkflo.com/blog/aml-investigations/): AML investigations at banks and fintechs: what triggers one, the process step by step, when the SAR clock starts, the write-up and what examiners test.
+- [KYC in crypto: what exchanges check and why](https://verkflo.com/blog/crypto-kyc/): KYC in crypto explained: why US exchanges must verify customers, what FATF expects, and how a compliance team runs, escalates and records each review.
+- [Crypto wallet screening: how teams clear a hit](https://verkflo.com/blog/crypto-wallet-screening/): Crypto wallet screening checks addresses for sanctions and illicit exposure. What OFAC expects, direct vs indirect risk, and how a team clears each hit.
 - [Enhanced due diligence: when and how banks run it](https://verkflo.com/blog/enhanced-due-diligence/): Enhanced due diligence (EDD) for US banks and fintechs: when the rules require it, what extra information to collect, the process step by step and the EDD file.
 - [Third party risk management: how banks run it](https://verkflo.com/blog/third-party-risk-management/): Third party risk management for US banks and fintechs: what the 2023 interagency guidance expects, what the 2026 proposal would change, and how a team runs it.
 - [AI for fraud detection: how banks run it](https://verkflo.com/blog/ai-fraud-detection/): AI for fraud detection in banking: where machine learning scores logins, accounts and payments, what Treasury and FinCEN report, and how a fraud team runs it.
@@ -76,7 +80,7 @@
 - [KYC verification: how banks verify identity](https://verkflo.com/blog/kyc-verification/): KYC verification for banks and fintechs: documentary and non-documentary checks, what to do when identity cannot be verified, vendors, deepfakes and the record.
 - [Reg E: what Regulation E requires of banks](https://verkflo.com/blog/reg-e/): Reg E explained for banks and fintechs: which transfers Regulation E covers, consumer liability limits, error deadlines, disclosures and how a team runs it.
 - [What is KYC? Know your customer in banking](https://verkflo.com/blog/what-is-kyc/): KYC (know your customer) is how a bank identifies, verifies and understands each customer. The four elements, the data it collects, and how a team runs it.
-- [KYC software: what banks need it to do](https://verkflo.com/blog/kyc-software/): What KYC software has to do for a US bank: identity checks, beneficial owners, screening and records, how to vet a vendor and how an ops team runs it daily.
+- [KYC software: what banks need it to do](https://verkflo.com/blog/kyc-software/): What KYC software must do for a US bank, the main types of KYC vendors and providers, how to compare them, and how an ops team runs the tools day to day.
 - [Positive pay: how it works and how banks run it](https://verkflo.com/blog/positive-pay/): How positive pay works: the issue file, how a bank matches presented checks, the main service types, where it stops, and how ops teams work each exception.
 - [Sanctions screening: how to review a hit](https://verkflo.com/blog/sanctions-screening/): How sanctions screening works for US banks and fintechs: OFAC lists, the 50 Percent Rule, a six-step review of a potential match, and what enforcement shows.
 - [SR 11-7 vs SR 26-2: what changed for banks](https://verkflo.com/blog/sr-11-7-sr-26-2/): SR 11-7, the 2011 Fed and OCC model risk guidance, was replaced by SR 26-2 in April 2026. What SR 11-7 required, what changed, and what it means for AI.
