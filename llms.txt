@@ -45,6 +45,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Enhanced due diligence: when and how banks run it](https://verkflo.com/blog/enhanced-due-diligence/): Enhanced due diligence (EDD) for US banks and fintechs: when the rules require it, what extra information to collect, the process step by step and the EDD file.
 - [Third party risk management: how banks run it](https://verkflo.com/blog/third-party-risk-management/): Third party risk management for US banks and fintechs: what the 2023 interagency guidance expects, what the 2026 proposal would change, and how a team runs it.
 - [AI for fraud detection: how banks run it](https://verkflo.com/blog/ai-fraud-detection/): AI for fraud detection in banking: where machine learning scores logins, accounts and payments, what Treasury and FinCEN report, and how a fraud team runs it.
 - [KYC screening: what banks screen and when](https://verkflo.com/blog/kyc-screening/): KYC screening for US banks and fintechs: which checks US rules and guidance expect, who to screen, when to rescreen, and how a team clears each hit.
