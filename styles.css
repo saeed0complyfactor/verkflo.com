@@ -1282,6 +1282,9 @@ html:not(.js) .fv-panels { min-height: 0; }
 .post-by p { display: grid; font-size: .8125rem; color: var(--ink-3); }
 .post-by b { font-size: .9375rem; font-weight: 500; color: var(--ink); }
 .post-by abbr { text-decoration: none; }
+.post-by b a { color: inherit; text-decoration: none; }
+.post-by b a:hover { text-decoration: underline; }
+.uc-hero h1 abbr { text-decoration: none; }
 .post-by i { font-style: normal; margin-inline: 6px; }
 .post-grid { display: grid; gap: 48px; margin-top: clamp(40px, 6vw, 72px); }
 .post-body { max-width: 760px; padding-block: 0; font-size: 1.0625rem; line-height: 1.75; }
