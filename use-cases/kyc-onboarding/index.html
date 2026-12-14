@@ -4,11 +4,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KYC onboarding software and process automation | Verkflo</title>
+  <title>KYC onboarding software and tools for banks | Verkflo</title>
   <meta name="description" content="Automate the KYC onboarding process: an AI agent checks applicant documents from Sumsub, screens in ComplyAdvantage and sends each hit to a reviewer.">
   <link rel="canonical" href="https://verkflo.com/use-cases/kyc-onboarding/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <meta property="og:title" content="KYC onboarding software and process automation | Verkflo">
+  <meta property="og:title" content="KYC onboarding software and tools for banks | Verkflo">
   <meta property="og:description" content="Automate the KYC onboarding process: an AI agent checks applicant documents from Sumsub, screens in ComplyAdvantage and sends each hit to a reviewer.">
   <meta property="og:url" content="https://verkflo.com/use-cases/kyc-onboarding/">
   <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Verkflo: AI agents for KYC, AML and compliance operations">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://verkflo.com/assets/og/verkflo-share.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://verkflo.com/"},{"@type":"ListItem","position":2,"name":"Use cases","item":"https://verkflo.com/use-cases/"},{"@type":"ListItem","position":3,"name":"KYC onboarding review","item":"https://verkflo.com/use-cases/kyc-onboarding/"}]},{"@type":"WebPage","@id":"https://verkflo.com/use-cases/kyc-onboarding/","url":"https://verkflo.com/use-cases/kyc-onboarding/","name":"KYC onboarding software and process automation | Verkflo","description":"Automate the KYC onboarding process: an AI agent checks applicant documents from Sumsub, screens in ComplyAdvantage and sends each hit to a reviewer.","isPartOf":{"@id":"https://verkflo.com/#website"},"about":{"@type":"Thing","name":"KYC onboarding review"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://verkflo.com/"},{"@type":"ListItem","position":2,"name":"Use cases","item":"https://verkflo.com/use-cases/"},{"@type":"ListItem","position":3,"name":"KYC onboarding review","item":"https://verkflo.com/use-cases/kyc-onboarding/"}]},{"@type":"WebPage","@id":"https://verkflo.com/use-cases/kyc-onboarding/","url":"https://verkflo.com/use-cases/kyc-onboarding/","name":"KYC onboarding software and tools for banks | Verkflo","description":"Automate the KYC onboarding process: an AI agent checks applicant documents from Sumsub, screens in ComplyAdvantage and sends each hit to a reviewer.","isPartOf":{"@id":"https://verkflo.com/#website"},"about":{"@type":"Thing","name":"KYC onboarding review"}}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -68,6 +68,13 @@
           <li><h3>What the agent does</h3><ul><li><p>Pulls the applicant, ID and proof of address from Sumsub</p></li><li><p>Checks each document against the sections of your procedure</p></li><li><p>Screens the applicant, directors and owners in ComplyAdvantage</p></li><li><p>Applies your risk rules and drafts any request for missing documents</p></li></ul></li>
           <li><h3>What your team decides</h3><ul><li><p>Whether a possible PEP or sanctions match is the same person</p></li><li><p>Approval of any applicant rated High risk</p></li><li><p>Whether a request for documents goes to the applicant</p></li><li><p>Escalations to your MLRO or compliance officer</p></li></ul></li>
         </ul>
+      </div>
+    </section>
+
+    <section class="uc-band wrap" aria-labelledby="guide-title">
+      <div class="uc-band__box">
+        <h2 id="guide-title">What to look for in KYC onboarding tools</h2>
+        <ul class="uc-facts"><li><h3>Works with the provider you use</h3><p>Verkflo connects to identity verification providers such as Sumsub, so the agent starts from the checks your provider already ran, then screens the applicant in ComplyAdvantage.</p></li><li><h3>A person decides each screening hit</h3><p>Your procedure sets which steps need a person. Write it so every possible PEP or sanctions match pauses the run, and a reviewer decides with the evidence in front of them.</p></li><li><h3>Every step on the record</h3><p>Each run records the procedure version it followed, every step and the rule or reviewer decision behind each outcome in a hash-chained audit log that internal audit can read.</p></li></ul>
       </div>
     </section>
 
@@ -206,7 +213,7 @@
       <h2 id="faq-title">Questions about KYC onboarding automation</h2>
       <div class="faq__list">
         <details class="faq__item"><summary>Does the agent approve applicants on its own?<svg class="faq__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="faq__a"><div><p>Only where your procedure allows it. In the clean example the rating is Medium and no rule calls for a person, so the agent approves and logs the rule it used. A screening hit or a High rating pauses the run.</p></div></div></details>
-        <details class="faq__item"><summary>Is this KYC onboarding software?<svg class="faq__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="faq__a"><div><p>It runs your KYC onboarding process on top of the tools you have. Verkflo is not an identity verification service: it reads the applicant and documents from Sumsub, screens in ComplyAdvantage and keeps the case folder in Google Drive. Other systems with an API connect through Custom REST.</p></div></div></details>
+        <details class="faq__item"><summary>Does Verkflo replace our identity verification provider?<svg class="faq__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="faq__a"><div><p>No. Your identity verification provider, such as Sumsub, still verifies the documents and the person. Verkflo is KYC onboarding software that runs your written procedure on top of it: it reads the applicant and documents, screens in ComplyAdvantage, applies your rules and keeps the case folder in Google Drive. Other systems with an API connect through Custom REST.</p></div></div></details>
         <details class="faq__item"><summary>What happens when a document is missing?<svg class="faq__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="faq__a"><div><p>The agent drafts the request and a reviewer approves it. Your team sends it, and the run waits until the document arrives.</p></div></div></details>
         <details class="faq__item"><summary>Can we change the risk rules later?<svg class="faq__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></summary><div class="faq__a"><div><p>Yes. Edit the procedure or its CEL rules and publish a new version. Finished runs keep the version they followed, and new runs use the new one.</p></div></div></details>
       </div>
