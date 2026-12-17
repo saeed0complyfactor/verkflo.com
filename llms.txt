@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [VASPs: what a virtual asset service provider is](https://verkflo.com/blog/vasp/): VASPs are virtual asset service providers: the five FATF activities, the US money transmitter and EU CASP equivalents, and how a bank vets a VASP customer.
 - [Three stages of money laundering: bank examples](https://verkflo.com/blog/stages-of-money-laundering/): The three stages of money laundering are placement, layering and integration. See each one at a bank or exchange, its red flags, and how AML teams use them.
 - [Crypto investigations: from alert to SAR decision](https://verkflo.com/blog/crypto-investigations/): Crypto investigations at exchanges and banks: what triggers one, how a compliance team traces funds on-chain, builds the case file and reaches a SAR decision.
 - [AML compliance program: how US banks run it](https://verkflo.com/blog/aml-compliance-program/): AML compliance for US banks and fintechs: the program pillars, the risk assessment, a yearly run of the program, what examiners test and the 2026 proposal.
