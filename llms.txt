@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Crypto compliance software: a buyer guide](https://verkflo.com/blog/crypto-compliance-software/): Crypto compliance software for exchanges and banks: the six tool types, the rule or guidance behind each, vendor examples and how a team compares and runs them.
 - [Blockchain analytics: how compliance teams use it](https://verkflo.com/blog/blockchain-analytics/): Blockchain analytics for banks and exchanges: what the tools do, what Treasury, OFAC and the EBA say, the limits, and how a team reviews a result step by step.
 - [VASPs: what a virtual asset service provider is](https://verkflo.com/blog/vasp/): VASPs are virtual asset service providers: the five FATF activities, the US money transmitter and EU CASP equivalents, and how a bank vets a VASP customer.
 - [Three stages of money laundering: bank examples](https://verkflo.com/blog/stages-of-money-laundering/): The three stages of money laundering are placement, layering and integration. See each one at a bank or exchange, its red flags, and how AML teams use them.
