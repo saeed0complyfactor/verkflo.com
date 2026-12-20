@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Reverse positive pay: how it works and who decides](https://verkflo.com/blog/reverse-positive-pay/): Reverse positive pay explained: the bank sends presented checks, the company matches them to its records, and the bank pays or returns each one on time.
 - [Crypto compliance software: a buyer guide](https://verkflo.com/blog/crypto-compliance-software/): Crypto compliance software for exchanges and banks: the six tool types, the rule or guidance behind each, vendor examples and how a team compares and runs them.
 - [Blockchain analytics: how compliance teams use it](https://verkflo.com/blog/blockchain-analytics/): Blockchain analytics for banks and exchanges: what the tools do, what Treasury, OFAC and the EBA say, the limits, and how a team reviews a result step by step.
 - [VASPs: what a virtual asset service provider is](https://verkflo.com/blog/vasp/): VASPs are virtual asset service providers: the five FATF activities, the US money transmitter and EU CASP equivalents, and how a bank vets a VASP customer.
