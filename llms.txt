@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Customer due diligence (CDD): rules and process](https://verkflo.com/blog/customer-due-diligence/): Customer due diligence for US banks and fintechs: the four CDD requirements, the process step by step, CDD vs EDD, and what a finished customer file contains.
 - [KYB compliance: requirements and documents](https://verkflo.com/blog/kyb-requirements/): KYB compliance for banks and fintechs: what US and EU rules require, the documents to collect for companies, trusts and sole proprietors, and a KYB checklist.
 - [Check positive pay: how banks verify each check](https://verkflo.com/blog/check-positive-pay/): Check positive pay explained: what the issue file holds, how payee positive pay adds the payee name, and how a bank works exceptions before return deadlines.
 - [Reverse positive pay: how it works and who decides](https://verkflo.com/blog/reverse-positive-pay/): Reverse positive pay explained: the bank sends presented checks, the company matches them to its records, and the bank pays or returns each one on time.
