@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [KYC requirements for banks: rules and documents](https://verkflo.com/blog/kyc-requirements/): KYC requirements for US banks and fintechs: the regulations behind each check, the documents to accept by customer type, deadlines, records and 2026 changes.
 - [AML risk assessment: steps, example and ratings](https://verkflo.com/blog/aml-risk-assessment/): How to run an AML risk assessment: risk categories, inherent and residual risk, a worked example, and the customer risk assessment that applies the results.
 - [Customer due diligence (CDD): rules and process](https://verkflo.com/blog/customer-due-diligence/): Customer due diligence for US banks and fintechs: the four CDD requirements, the process step by step, CDD vs EDD, and what a finished customer file contains.
 - [KYB compliance: requirements and documents](https://verkflo.com/blog/kyb-requirements/): KYB compliance for banks and fintechs: what US and EU rules require, the documents to collect for companies, trusts and sole proprietors, and a KYB checklist.
