@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Beneficial ownership (UBO): meaning and examples](https://verkflo.com/blog/beneficial-ownership/): Beneficial ownership explained for banks and fintechs: who counts as an ultimate beneficial owner, worked examples with layered companies, trusts and nominees.
 - [AML red flags: examples and how banks review them](https://verkflo.com/blog/aml-red-flags/): AML red flags for banks and fintechs: examples by customer, account, transaction, geography and business type, plus how a team reviews one and records it.
 - [Transaction monitoring rules: scenarios and tuning](https://verkflo.com/blog/transaction-monitoring-rules/): Transaction monitoring rules for banks and fintechs: the main scenario types, how to set and test thresholds, below-the-line testing, and what to document.
 - [KYC requirements for banks: rules and documents](https://verkflo.com/blog/kyc-requirements/): KYC requirements for US banks and fintechs: the regulations behind each check, the documents to accept by customer type, deadlines, records and 2026 changes.
