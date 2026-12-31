@@ -46,6 +46,7 @@
 ## Blog
 
 - [Blog](https://verkflo.com/blog/): Guides, research and regulation notes for compliance and operations teams at banks and fintechs.
+- [Source of wealth: evidence, examples and checks](https://verkflo.com/blog/source-of-wealth/): Source of wealth checks for banks and fintechs: when to ask, what evidence supports each type of wealth, worked examples and how to write the conclusion.
 - [Source of funds: what to ask for and how to check](https://verkflo.com/blog/source-of-funds/): Source of funds checks for banks and fintechs: when to ask, which documents support salary, property, inheritance or business money, and how to judge them.
 - [PEP screening: the process and how to clear a hit](https://verkflo.com/blog/pep-screening/): PEP screening for banks and fintechs: who counts as a politically exposed person, what US, UK, EU and FATF rules ask for, and how a team clears each hit.
 - [Beneficial ownership (UBO): meaning and examples](https://verkflo.com/blog/beneficial-ownership/): Beneficial ownership explained for banks and fintechs: who counts as an ultimate beneficial owner, worked examples with layered companies, trusts and nominees.
